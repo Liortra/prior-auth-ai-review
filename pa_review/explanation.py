@@ -1,18 +1,22 @@
 """Human-readable reasons for the decision.
 
-The explainer only words an already-made decision; it can never change the
-status (ADR-001). ``TemplateExplainer`` is deterministic and works offline.
+Explainers only word an already-made decision; they can never change the
+status (ADR-001). ``TemplateExplainer`` is deterministic and works offline;
+``LLMExplainer`` raises ``LLMError`` on any problem so the pipeline can fall
+back to the template and record it in ``audit.fallbacks`` (ADR-017).
 """
 
 from __future__ import annotations
 
+import json
+import re
 from collections.abc import Sequence
 from typing import Protocol
 
-from pa_review.models import CaseFacts, CheckResult, CheckStatus, Decision, Flag, Severity, Status
+from pa_review.errors import LLMError
+from pa_review.llm_client import LLMClient
+from pa_review.models import CaseFacts, CheckResult, Decision, Flag, Status
 from pa_review.normalize import lobe_of
-
-_RATIONALE_LIMIT = 240
 
 
 class Explainer(Protocol):
@@ -29,19 +33,6 @@ def _fmt(value: object) -> str:
     return f"{value:g}" if isinstance(value, float) else str(value)
 
 
-def _clip(text: str, limit: int = _RATIONALE_LIMIT) -> str:
-    text = " ".join(text.split())
-    if len(text) <= limit:
-        return text.rstrip(".")
-    return text[:limit].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
-
-
-def _first(text: str) -> str:
-    """First sentence of a rationale (the whole text if it has no sentence break)."""
-    head, sep, _ = text.partition(". ")
-    return head if sep else text
-
-
 class TemplateExplainer:
     """Builds the reason from the facts and the decision with fixed sentence templates."""
 
@@ -51,7 +42,7 @@ class TemplateExplainer:
         self, facts: CaseFacts, decision: Decision, results: Sequence[CheckResult], flags: Sequence[Flag]
     ) -> str:
         if decision.status is Status.APPROVE:
-            return self._approve(facts, results, flags)
+            return self._approve(facts)
         return self._manual_review(decision)
 
     @staticmethod
@@ -60,41 +51,65 @@ class TemplateExplainer:
         return f"Manual review required: {reasons}."
 
     @staticmethod
-    def _approve(facts: CaseFacts, results: Sequence[CheckResult], flags: Sequence[Flag]) -> str:
+    def _approve(facts: CaseFacts) -> str:
+        """At most two sentences: finding + recommendation, then why the approach fits."""
         lobe = lobe_of(str(facts.get("nodule_location") or ""))
-        nodule = f"suspicious {lobe} pulmonary nodule" if lobe else "suspicious pulmonary nodule"
-        details = [
-            ("", facts.get("nodule_size")),
-            ("Lung-RADS ", facts.get("lung_rads")),
-            ("SUVmax ", facts.get("suv_max")),
-            (
-                "malignancy risk ",
-                f"{_fmt(facts.get('malignancy_risk_percent'))}%" if facts.get("malignancy_risk_percent") else None,
-            ),
-        ]
-        described = ", ".join(f"{label}{_fmt(v)}" for label, v in details if v)
-        sentences = [
-            f"The clinical findings support tissue diagnosis: {nodule}"
-            + (f" ({described})" if described else "")
-            + ", and tissue sampling is recommended."
-        ]
-        procedure = facts.get("procedure") or "requested procedure"
-        pulmonary = ", ".join(
-            f"{label} {_fmt(facts.get(key))}%"
-            for label, key in (("FEV1", "fev1_percent"), ("DLCO", "dlco_percent"))
-            if facts.get(key) is not None
+        nodule = f"suspicious {lobe} nodule" if lobe else "suspicious nodule"
+        details = ", ".join(
+            f"{label}{_fmt(value)}"
+            for label, value in (("", facts.get("nodule_size")), ("Lung-RADS ", facts.get("lung_rads")))
+            if value
         )
-        fit = f"The requested {procedure} is appropriate based on the lesion location"
-        fit += (
-            f" and the patient's pulmonary condition ({pulmonary})." if pulmonary else " and the patient's condition."
+        first = f"The clinical findings ({nodule}{', ' + details if details else ''}) support tissue diagnosis."
+        procedure = facts.get("procedure") or "procedure"
+        context = []
+        if facts.get("fev1_percent") is not None:
+            context.append(f"FEV1 {_fmt(facts.get('fev1_percent'))}%")
+        if "pneumothorax" in str(facts.get("procedure_rationale") or "").lower():
+            context.append("lower pneumothorax risk than CT-guided biopsy")
+        second = (
+            f"The requested {procedure} is appropriate based on the lesion location "
+            "and the patient's pulmonary condition"
         )
-        sentences.append(fit)
-        if rationale := facts.get("procedure_rationale"):
-            sentences.append(f"Documented rationale: {_clip(_first(str(rationale)))}.")
-        safety = next((r for r in results if r.id == "NO_CONTRAINDICATION" and r.status is CheckStatus.PASS), None)
-        if safety:
-            sentences.append(f"Pre-procedure tests show no contraindication: {safety.detail}.")
-        notes = [f.code for f in flags if f.severity is not Severity.INFO]
-        if notes:
-            sentences.append(f"Non-blocking notes for the reviewer: {', '.join(notes)}.")
-        return " ".join(sentences)
+        second += f" ({', '.join(context)})." if context else "."
+        return f"{first} {second}"
+
+
+_EXPLAINER_SYSTEM = """\
+You write the short justification of a prior-authorization decision that was ALREADY made by deterministic rules.
+Write 1 to 3 plain sentences for a utilisation-management reviewer. State the key findings (nodule location, size, \
+Lung-RADS), why the requested procedure fits, and the pulmonary/coagulation status. Use only the facts provided; \
+do not add new facts, and do not mention the rule engine. The decision is APPROVE: never suggest otherwise.
+"""
+
+_PRIVATE_FIELDS = frozenset({"patient_name", "date_of_birth", "mrn", "case_id", "requesting_provider"})
+_CONTRADICTION = re.compile(
+    r"manual review|\bdeny\b|\bdenied\b|\breject|not (?:be )?approv|cannot (?:be )?approv|\bunable to approve", re.I
+)
+_MAX_REASON_CHARS = 700
+
+
+class LLMExplainer:
+    """Asks Claude to word an APPROVE reason; MANUAL_REVIEW reasons stay deterministic."""
+
+    name = "llm"
+
+    def __init__(self, client: LLMClient) -> None:
+        self._client = client
+        self._manual = TemplateExplainer()
+
+    def explain(
+        self, facts: CaseFacts, decision: Decision, results: Sequence[CheckResult], flags: Sequence[Flag]
+    ) -> str:
+        """Return the reason; raises ``LLMError`` if the call fails or the text is unusable."""
+        if decision.status is not Status.APPROVE:
+            return self._manual.explain(facts, decision, results, flags)
+        payload = {
+            "decision": decision.status.value,
+            "facts": {k: v for k, v in facts.values.items() if k not in _PRIVATE_FIELDS},
+            "criteria": [{"id": r.id, "status": r.status.value, "detail": r.detail} for r in results],
+        }
+        text = " ".join(self._client.complete(_EXPLAINER_SYSTEM, json.dumps(payload, default=str)).split())
+        if not text or len(text) > _MAX_REASON_CHARS or _CONTRADICTION.search(text):
+            raise LLMError("The generated explanation was empty, too long or contradicts the decision")
+        return text

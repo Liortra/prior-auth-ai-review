@@ -131,7 +131,7 @@ def test_missing_lung_rads(extractions):
 
 def test_cli_writes_output_file(tmp_path, capsys):
     out = tmp_path / "sub" / "output.json"
-    assert main([str(CASE_DIR), "--out", str(out)]) == 0
+    assert main([str(CASE_DIR), "--out", str(out), "--mode", "rules"]) == 0
     written = json.loads(out.read_text())
     assert written["recommendation"]["status"] == "APPROVE"
     assert json.loads(capsys.readouterr().out) == written

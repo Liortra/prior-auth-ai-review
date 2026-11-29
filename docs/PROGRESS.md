@@ -41,3 +41,10 @@ One entry per task: what was built, why, open points.
 - Rules-mode output equals the assignment JSON for every key except `reason`; negative scenarios (MRN, INR 2.0, no tissue sampling, no Lung-RADS) → MANUAL_REVIEW (ADR-016).
 - `Pipeline.review(extractions)` is the seam for mutating facts; `audit` records mode, explainer, fallbacks, criteria, flags, evidence.
 - Open: `--mode llm` raises until task 6; LLM-failure fallback (recorded in `audit.fallbacks`, currently always empty) and `audit.model` come in task 6; `output/output.json` is produced in task 8.
+
+## Task 6 – LLM path
+- `llm_client.py` (`LLMClient`, `AnthropicClient`), `extraction/llm.py` (`LLMExtractor`), `extraction/grounding.py` (`ground`), `LLMExplainer`, pipeline fallbacks + grounding, `build_pipeline` modes; template APPROVE reason cut to 2 sentences; `max_tokens` default 4096. 39 new tests (195 total), all with `FakeLLMClient`, no network.
+- Fallbacks live in the pipeline and are recorded in `audit.fallbacks` (ADR-017); grounding drops unquoted/unfound values (UNGROUNDED_VALUE) and flags weak evidence (info) for LLM and rules output; the sample case yields no grounding flags.
+- LLM explains APPROVE only; MANUAL_REVIEW reasons stay deterministic; no patient identifiers are sent to the explainer.
+- Security: `Settings.anthropic_api_key` hidden from `repr`; `tests/conftest.py` blanks the key. A failing test earlier printed the key from the developer's `.env` into the session output – consider rotating that key.
+- Open: no live run yet (task 6b); prompt untested against real Claude output; `temperature=0` may be rejected by some newer models.

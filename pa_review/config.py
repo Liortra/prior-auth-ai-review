@@ -8,7 +8,7 @@ the exercise, not clinical guidance.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from dotenv import load_dotenv
 
@@ -19,9 +19,9 @@ DEFAULT_MODEL = "claude-sonnet-5-5"
 class Settings:
     """Runtime configuration. An empty API key selects offline (rules) mode."""
 
-    anthropic_api_key: str = ""
+    anthropic_api_key: str = field(default="", repr=False)  # never shown in logs/tracebacks
     model: str = DEFAULT_MODEL
-    max_tokens: int = 2048
+    max_tokens: int = 4096
     llm_timeout_s: float = 60.0
 
     @property
@@ -35,7 +35,7 @@ class Settings:
         return cls(
             anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY", "").strip(),
             model=os.environ.get("PA_MODEL", "").strip() or DEFAULT_MODEL,
-            max_tokens=int(os.environ.get("PA_MAX_TOKENS", "2048")),
+            max_tokens=int(os.environ.get("PA_MAX_TOKENS", "4096")),
             llm_timeout_s=float(os.environ.get("PA_LLM_TIMEOUT_S", "60")),
         )
 

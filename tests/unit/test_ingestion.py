@@ -72,7 +72,6 @@ def test_classify_uses_header_only():
 
 
 def test_settings_defaults_and_env(monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setenv("PA_MODEL", "my-model")
     s = Settings.from_env()
     assert s.model == "my-model"

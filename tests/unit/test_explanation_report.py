@@ -26,12 +26,17 @@ FACTS = CaseFacts(
 PASSING = [CheckResult(id="SUSPICIOUS_NODULE", description="d", status=CheckStatus.PASS, detail="ok")]
 
 
-def test_template_approve_mentions_findings_and_minor_flags():
+def test_template_approve_is_two_sentences_without_flag_codes():
     flags = [Flag(code="AGE_INCONSISTENT", severity=Severity.MINOR, message="m")]
-    reason = TemplateExplainer().explain(FACTS, Decision(status=Status.APPROVE), PASSING, flags)
+    facts = CaseFacts(values={**FACTS.values, "procedure_rationale": "Lower pneumothorax risk given COPD"})
+    reason = TemplateExplainer().explain(facts, Decision(status=Status.APPROVE), PASSING, flags)
     assert "right upper lobe" in reason
+    assert "18 x 15 mm" in reason
     assert "Lung-RADS 4B" in reason
-    assert "AGE_INCONSISTENT" in reason
+    assert "FEV1 62%" in reason
+    assert "pneumothorax" in reason
+    assert "AGE_INCONSISTENT" not in reason
+    assert reason.count(". ") == 1 and reason.endswith(".")
 
 
 def test_template_manual_review_lists_blocking_reasons():
@@ -42,7 +47,8 @@ def test_template_manual_review_lists_blocking_reasons():
 
 def test_template_handles_sparse_facts():
     reason = TemplateExplainer().explain(CaseFacts(), Decision(status=Status.APPROVE), [], [])
-    assert reason.startswith("The clinical findings support tissue diagnosis")
+    assert reason.startswith("The clinical findings (suspicious nodule) support tissue diagnosis.")
+    assert "requested requested" not in reason
 
 
 def test_report_json_shape_and_int_percentages():

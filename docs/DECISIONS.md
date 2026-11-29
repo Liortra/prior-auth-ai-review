@@ -177,3 +177,38 @@ and per-field evidence. `coagulation_status` in the summary comes from
 `criteria.coagulation_status`, the same sub-check the criterion uses.
 **Consequences.** Fallback to rules/template on LLM failure plugs into
 `build_pipeline`/`Pipeline` in task 6 without changing callers.
+
+---
+
+## ADR-017 – LLM path: where fallbacks live, what grounding drops, what the LLM may write
+**Context.** The LLM can fail (outage, truncation, invalid JSON), hallucinate, or
+word a reason that contradicts the decision. Task 6 also asks `LLMExplainer` to
+fall back to the template, while CLAUDE.md requires every fallback to be recorded.
+**Decision.**
+- Fallbacks are owned by the `Pipeline`, not by the LLM classes: `LLMExtractor`
+  raises `LLMError`/`ExtractionError`, `LLMExplainer` raises `LLMError`; the
+  pipeline switches that document (or the explanation) to rules/template and
+  appends `{stage, from, to, reason, document}` to `audit.fallbacks`. Reasons
+  contain exception types only, never request content.
+- Grounding runs in `Pipeline.run` on every extraction (LLM and rules). Level 1
+  drops a value whose quote is missing or not in the source (`UNGROUNDED_VALUE`,
+  minor; dropped critical data → UNKNOWN → MANUAL_REVIEW). A value with no quote
+  at all is treated the same: unverifiable. Level 2 (`WEAK_EVIDENCE`, info)
+  checks numbers, Lung-RADS/MRN/case id and dates against their own quote but
+  never drops; lists and free text are not checked.
+- `LLMExplainer` only words APPROVE reasons. MANUAL_REVIEW reasons stay the
+  deterministic list of blocking rules (precise, auditable). The LLM receives
+  facts and criteria without patient identifiers; its text is rejected if empty,
+  over 700 characters, or contradicting the status ("manual review", "denied",
+  "cannot approve", ...).
+- `source`/`doc_type` are never taken from the model, and are removed from the
+  tool schema. `AnthropicClient`: temperature 0, SDK timeout, 2 retries, truncated
+  output (`max_tokens`) is an error. Default `max_tokens` is 4096.
+- `Settings.anthropic_api_key` is excluded from `repr`; tests force an empty key
+  (conftest) so no test can reach the network or read a developer's `.env`.
+- `TemplateExplainer` APPROVE text is two sentences (finding + recommendation,
+  then why the approach fits); flags and rationale paste live in `audit` only.
+**Alternatives.** Fallback inside each LLM class (loses the audit record);
+dropping instead of flagging weak evidence (too aggressive on terse rules quotes).
+**Consequences.** An LLM that omits quotes degrades safely to MANUAL_REVIEW
+rather than approving on unverifiable data.

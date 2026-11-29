@@ -59,3 +59,8 @@ One entry per task: what was built, why, open points.
 - `app/streamlit_app.py`: sidebar (mode, API-key status only), sample button or PDF upload, status badge, reason, summary table, criteria ✅/❌/❔, flags grouped by severity, evidence expander, run details, JSON download; 4 new tests via `AppTest` (202 total). Headless start returns HTTP 200.
 - No business logic: renders the report/audit only; result kept in session state; uploads go through `ingestion.load_files` via a temp dir (ADR-019).
 - Open: the file-uploader widget is not driven by a test (helper tested directly); layout not visually reviewed in a browser by me.
+
+## Task 7b – UI progress feedback
+- `Pipeline.run/review(..., on_progress)` emits stage messages (Reading documents, Extracting i/n: file (mode), Fallback to …, Checking consistency, Evaluating criteria, Writing explanation, Done); CLI `--verbose` prints them to stderr; UI runs inside `st.status`, buttons/uploader disabled while running, collapsed summary "STATUS - completed in x s" afterwards. 6 new unit tests + 2 extended UI tests (208 total).
+- Callback is optional and failure-proof (ADR-020): core has no UI import and a broken hook cannot change a result.
+- Open: no per-document progress bar (only messages); the "Reading documents" message is emitted by `run`, while PDF parsing itself happens just before it in `load_folder`.

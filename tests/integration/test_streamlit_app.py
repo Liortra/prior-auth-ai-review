@@ -33,6 +33,13 @@ def test_sample_case_renders_approve_and_details():
     assert "Minor (reported to the reviewer)" in text
     assert any("right upper lobe" in m.value for m in at.markdown)
     assert at.get("download_button")  # JSON download offered
+    assert all(not b.disabled for b in at.button if b.label in ("Use sample case",))  # re-enabled after the run
+    status = at.get("status")[0]
+    assert status.proto.label.startswith("APPROVE - completed in")
+    assert status.proto.state == 2 and not status.proto.expanded  # complete and collapsed
+    log = " ".join(m.value for m in at.markdown)
+    assert "Extracting 1/5: 01_Prior_Auth_Request_Form.pdf (rules)" in log
+    assert "Done" in log
     assert len(at.dataframe) == 1  # evidence table
     assert len(at.table) == 1  # clinical summary
 
@@ -43,6 +50,7 @@ def test_llm_mode_without_key_shows_error_not_crash():
     at = _click(at.run(), "Use sample case")
     assert not at.exception
     assert any("ANTHROPIC_API_KEY" in e.value for e in at.error)
+    assert not next(b for b in at.button if b.label == "Use sample case").disabled
     assert not at.success
 
 

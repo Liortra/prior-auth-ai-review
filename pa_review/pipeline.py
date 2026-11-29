@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import contextlib
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, Literal
 
@@ -23,6 +24,19 @@ from pa_review.models import CaseReport, DocExtraction, Document, Flag
 from pa_review.report import build_report, to_required_json
 
 Mode = Literal["auto", "rules", "llm"]
+ProgressCallback = Callable[[str], None]
+
+
+def _notifier(on_progress: ProgressCallback | None) -> ProgressCallback:
+    """Progress is cosmetic: a missing or failing callback must never affect the review."""
+
+    def notify(message: str) -> None:
+        if on_progress is None:
+            return
+        with contextlib.suppress(Exception):  # a broken UI hook must not change a decision
+            on_progress(message)
+
+    return notify
 
 
 class Pipeline:
@@ -51,30 +65,41 @@ class Pipeline:
         self._fallback_explainer = fallback_explainer
         self._model = model
 
-    def run(self, documents: Sequence[Document]) -> CaseReport:
-        """Review one case from its documents."""
+    def run(self, documents: Sequence[Document], on_progress: ProgressCallback | None = None) -> CaseReport:
+        """Review one case from its documents.
+
+        ``on_progress`` receives short stage messages (file names only, no document content).
+        """
+        notify = _notifier(on_progress)
+        notify("Reading documents")
         fallbacks: list[dict[str, str]] = []
         extractions: list[DocExtraction] = []
         grounding_flags: list[Flag] = []
-        for doc in documents:
-            extraction = self._extract(doc, fallbacks)
+        for i, doc in enumerate(documents, start=1):
+            notify(f"Extracting {i}/{len(documents)}: {doc.name} ({self._extractor.name})")
+            extraction = self._extract(doc, fallbacks, notify)
             extraction, flags = ground(extraction, doc)
             extractions.append(extraction)
             grounding_flags.extend(flags)
-        return self.review(extractions, grounding_flags, fallbacks)
+        return self.review(extractions, grounding_flags, fallbacks, on_progress)
 
     def review(
         self,
         extractions: Sequence[DocExtraction],
         extra_flags: Sequence[Flag] = (),
         fallbacks: Sequence[dict[str, str]] = (),
+        on_progress: ProgressCallback | None = None,
     ) -> CaseReport:
         """Review a case from ready extractions (also the seam for tests that mutate facts)."""
+        notify = _notifier(on_progress)
         fallbacks = list(fallbacks)
         facts = consolidate(extractions)
+        notify("Checking consistency")
         flags = [*run_checks(facts, self._checks, self._thresholds), *extra_flags]
+        notify("Evaluating criteria")
         decision, results = self._engine.decide(facts, flags, self._thresholds)
-        reason, explainer_name = self._explain(facts, decision, results, flags, fallbacks)
+        notify("Writing explanation")
+        reason, explainer_name = self._explain(facts, decision, results, flags, fallbacks, notify)
         run_info: dict[str, object] = {
             "extraction_mode": self._extractor.name,
             "explainer": explainer_name,
@@ -82,9 +107,11 @@ class Pipeline:
             "fallbacks": fallbacks,
             "documents": [{"name": e.source, "doc_type": e.doc_type} for e in extractions],
         }
-        return build_report(facts, decision, results, flags, reason, self._thresholds, run_info)
+        report = build_report(facts, decision, results, flags, reason, self._thresholds, run_info)
+        notify("Done")
+        return report
 
-    def _extract(self, doc: Document, fallbacks: list[dict[str, str]]) -> DocExtraction:
+    def _extract(self, doc: Document, fallbacks: list[dict[str, str]], notify: ProgressCallback) -> DocExtraction:
         try:
             return self._extractor.extract(doc)
         except (LLMError, ExtractionError) as exc:
@@ -93,15 +120,19 @@ class Pipeline:
             fallbacks.append(
                 _fallback("extraction", self._extractor.name, self._fallback_extractor.name, exc, doc.name)
             )
+            notify(f"Fallback to {self._fallback_extractor.name} for {doc.name}")
             return self._fallback_extractor.extract(doc)
 
-    def _explain(self, facts, decision, results, flags, fallbacks: list[dict[str, str]]) -> tuple[str, str]:
+    def _explain(
+        self, facts, decision, results, flags, fallbacks: list[dict[str, str]], notify: ProgressCallback
+    ) -> tuple[str, str]:
         try:
             return self._explainer.explain(facts, decision, results, flags), self._explainer.name
         except LLMError as exc:
             if self._fallback_explainer is None:
                 raise
             fallbacks.append(_fallback("explanation", self._explainer.name, self._fallback_explainer.name, exc))
+            notify(f"Fallback to {self._fallback_explainer.name} explanation")
             return self._fallback_explainer.explain(facts, decision, results, flags), self._fallback_explainer.name
 
 
@@ -132,8 +163,12 @@ def build_pipeline(settings: Settings | None = None, mode: Mode = "auto", client
 
 
 def run_folder(
-    path: Path | str, settings: Settings | None = None, mode: Mode = "auto", include_audit: bool = True
+    path: Path | str,
+    settings: Settings | None = None,
+    mode: Mode = "auto",
+    include_audit: bool = True,
+    on_progress: ProgressCallback | None = None,
 ) -> dict[str, Any]:
     """Convenience: load a case folder, run the pipeline, return the required JSON."""
-    report = build_pipeline(settings, mode).run(load_folder(path))
+    report = build_pipeline(settings, mode).run(load_folder(path), on_progress)
     return to_required_json(report, include_audit=include_audit)

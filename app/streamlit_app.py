@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import sys
 import tempfile
+import time
+from collections.abc import Callable
 from pathlib import Path
 
 import streamlit as st
@@ -29,19 +31,19 @@ SEVERITY_TITLE = {
 }
 
 
-def _run(documents, mode: str) -> dict:
-    report = build_pipeline(Settings.from_env(), mode).run(documents)  # type: ignore[arg-type]
+def _run(documents, mode: str, on_progress: Callable[[str], None] | None = None) -> dict:
+    report = build_pipeline(Settings.from_env(), mode).run(documents, on_progress)
     return to_required_json(report)
 
 
-def _run_uploads(files, mode: str) -> dict:
+def _run_uploads(files, mode: str, on_progress: Callable[[str], None] | None = None) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         paths = []
         for f in files:
             path = Path(tmp) / Path(f.name).name
             path.write_bytes(f.getvalue())
             paths.append(path)
-        return _run(load_files(paths), mode)
+        return _run(load_files(paths), mode, on_progress)
 
 
 def _show_result(result: dict) -> None:
@@ -106,22 +108,55 @@ def main() -> None:
         st.write("API key: " + ("✅ configured" if settings.llm_enabled else "❌ not set (offline rules mode)"))
         st.caption(f"Model: {settings.model}")
 
-    files = st.file_uploader("Upload the case PDFs", type="pdf", accept_multiple_files=True)
+    busy = "pending" in st.session_state  # a review is running: keep both buttons disabled
+    files = st.file_uploader("Upload the case PDFs", type="pdf", accept_multiple_files=True, disabled=busy)
     col_sample, col_upload = st.columns(2)
-    use_sample = col_sample.button("Use sample case")
-    run_upload = col_upload.button("Review uploaded files", disabled=not files)
+    col_sample.button("Use sample case", on_click=_start, args=("sample",), disabled=busy)
+    col_upload.button("Review uploaded files", on_click=_start, args=("upload",), disabled=busy or not files)
 
-    try:
-        if use_sample:
-            st.session_state["result"] = _run(load_folder(SAMPLE_CASE), mode)
-        elif run_upload:
-            st.session_state["result"] = _run_uploads(files, mode)
-    except PAReviewError as exc:
-        st.session_state.pop("result", None)
-        st.error(f"Review failed: {exc}")
+    if busy:
+        _review(st.session_state["pending"], files, mode)
+        del st.session_state["pending"]
+        st.rerun()  # redraw with the buttons enabled again
 
+    if "error" in st.session_state:
+        st.error(f"Review failed: {st.session_state['error']}")
     if "result" in st.session_state:
+        with st.status(st.session_state["review_label"], state="complete", expanded=False):
+            for message in st.session_state["review_log"]:
+                st.write(message)
         _show_result(st.session_state["result"])
+
+
+def _start(kind: str) -> None:
+    st.session_state["pending"] = kind
+
+
+def _review(kind: str, files, mode: str) -> None:
+    """Run the pipeline inside a live status box and store the outcome in session state."""
+    for key in ("result", "error"):
+        st.session_state.pop(key, None)
+    log: list[str] = []
+    started = time.monotonic()
+    with st.status("Reviewing case...", expanded=True) as status:
+
+        def progress(message: str) -> None:
+            log.append(message)
+            status.write(message)
+
+        try:
+            result = (
+                _run(load_folder(SAMPLE_CASE), mode, progress)
+                if kind == "sample"
+                else _run_uploads(files, mode, progress)
+            )
+        except PAReviewError as exc:
+            st.session_state["error"] = str(exc)
+            status.update(label="Review failed", state="error", expanded=True)
+        else:
+            label = f"{result['recommendation']['status']} - completed in {time.monotonic() - started:.1f} s"
+            st.session_state.update(result=result, review_log=log, review_label=label)
+            status.update(label=label, state="complete", expanded=False)
 
 
 if __name__ == "__main__":  # streamlit runs the script as __main__; imports (tests) stay side-effect free

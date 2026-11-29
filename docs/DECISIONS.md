@@ -245,3 +245,21 @@ module can be imported in tests.
 **Consequences.** Smoke-tested with Streamlit's `AppTest` offline (sample case, error
 path) plus a direct test of the upload helper; the file-picker widget itself is not
 driven by a test.
+
+---
+
+## ADR-020 – Progress reporting is an optional callback, never part of the result
+**Context.** LLM runs take seconds and the UI looked frozen.
+**Decision.** `Pipeline.run(documents, on_progress=None)` and `review(...)` call a
+`Callable[[str], None]` with stage messages (file names and stage names only, no
+document content). `None` is a no-op. The callback is wrapped so that an exception
+inside it is ignored: a broken UI hook can never change a review. The core imports
+nothing from the UI; the CLI (`--verbose`, stderr) and Streamlit (`st.status`) are
+just two observers. The UI sets a `pending` flag via a button callback, renders the
+buttons disabled, runs inside the status box, stores result/log/label in session
+state and calls `st.rerun()` so the buttons come back enabled; the finished status
+box is replayed collapsed from the stored log.
+**Alternatives.** Generator/yield events (changes every caller), logging handlers
+(couples UI to logging config), a progress object in the report (mixes concerns).
+**Consequences.** Swallowed callback errors are invisible; acceptable because progress
+is cosmetic and must not affect the decision.

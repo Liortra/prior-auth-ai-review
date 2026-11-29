@@ -19,7 +19,10 @@ Time budget ≈ 2 h total.
 | 6 | LLM client + LLM extractor + grounding + LLM explainer | 20 min |
 | 6b | Live LLM verification (when the API key exists) | 10 min |
 | 7 | Streamlit UI | 10 min |
-| 8 | README, output.json, final review | 10 min |
+| 7b | UI progress feedback | 10 min |
+| 7c | UI polish (presentation only) | 10 min |
+| 8 | README, output.json, final review | 15 min |
+| 9 | Publication prep (private notes out, history clean, GitHub) | 10 min |
 
 ---
 
@@ -177,10 +180,122 @@ evidence expander, JSON download button. No business logic in the UI.
 
 ---
 
+## Task 7b – UI progress feedback
+Problem found in manual testing: after clicking a run button there is no sign that
+work is in progress (LLM mode takes several seconds).
+- Add an optional progress callback to the pipeline:
+  `Pipeline.run(documents, on_progress: Callable[[str], None] | None = None)`.
+  It reports stage messages only (no PHI): "Reading documents", "Extracting 2/5:
+  <file name> (llm)", "Fallback to rules for <file name>", "Checking consistency",
+  "Evaluating criteria", "Writing explanation", "Done". Default `None` = no-op, so the
+  CLI and existing tests are unchanged (Observer / callback hook, no UI import in core).
+- In the UI wrap the run in `st.status("Reviewing case...", expanded=True)` and write
+  each progress message into it; when done, update the label to the final status and
+  elapsed seconds, and collapse it. Disable both run buttons while running.
+- CLI: `--verbose` prints the same progress messages to stderr.
+- Tests: the callback receives the expected stage sequence for the sample case in rules
+  mode; a fallback message appears when the fake LLM fails.
+
+---
+
+## Task 7c – UI polish (presentation only, no logic changes)
+- `st.set_page_config(page_title="Prior Authorization AI Review", page_icon="🩺", layout="wide")`.
+- `.streamlit/config.toml` theme: calm medical palette (primary `#0F6E8C`, light background,
+  dark text), consistent font.
+- Header: title "Prior Authorization AI Review", subtitle "Robotic-assisted transbronchial
+  lung biopsy – AI-assisted pre-approval review", and a one-line principle:
+  "LLM extracts and explains · deterministic rules decide · every value is traceable".
+- Collapsible "How it works" section: the 5 stages (Ingest → Extract → Check → Decide →
+  Explain) as a small horizontal row of numbered steps, 1 sentence each.
+- Result area:
+  - Large status banner: green for APPROVE, amber for MANUAL_REVIEW, with the reason under it.
+  - Key metrics row with `st.metric`: Nodule size, Lung-RADS, SUVmax, FEV1 %, DLCO %, Coagulation.
+  - Criteria as 4 cards in a row (icon, name, PASS/FAIL/UNKNOWN, detail).
+  - Flags with coloured severity badges (material red, minor amber, info grey).
+  - Tabs: "Summary" | "Evidence" | "Run details" | "JSON".
+- Sidebar: mode selector, key status, and a short "About" box (what the system does,
+  that it is a demo on synthetic data, not clinical advice).
+- Footer: "Built by Lior <last name> · Harel AI Engineer home assignment". Text only – do
+  not use any company logo or brand assets.
+- Keep `AppTest` tests green; update selectors if needed. No change outside `app/` and
+  `.streamlit/`.
+
+---
+
 ## Task 8 – README, output, review
+- First, a small prompt fix found in review of `output/output_llm.json`: some LLM evidence
+  quotes are fragments that do not state the value ("tissue diagnosis is",
+  "is not accessible via conventional") because the PDF text wraps mid-sentence.
+  In the extraction prompt require each quote to be a complete clause (about 6+ words)
+  that states the value, allowed to span a line break; make sure grounding normalises
+  whitespace/newlines so such quotes still match. Re-run `--mode llm` once to confirm.
 - Run the CLI on the sample case → `output/output.json` (with audit) and
   `output/output_strict.json`.
-- Write `README.md`: what it does, quick start, how the decision is made
-  (short, link to ARCHITECTURE/DECISIONS), sample output, known limitations,
-  future work (see INTERVIEW_PREP "limitations" list).
+- Write `README.md` for the Harel reviewers (they read it first, it must stand alone).
+  Start with a **"For reviewers – start here"** section (numbered, copy-paste ready):
+  a. Where to look without running anything: `output/output.json` (rules),
+     `output/output_llm.json` (Claude), `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`.
+  b. `git clone <repo> && cd pa_review`, create venv, `pip install -r requirements.txt`.
+  c. Copy the 5 case PDFs you sent with the assignment into `data/case_PA-2025-847291/`
+     (file names do not matter – documents are classified by content). They are not in
+     the repo because they are Harel's material.
+  d. Run: `python -m pa_review data/case_PA-2025-847291` (rules mode, no key needed);
+     optional LLM mode: put `ANTHROPIC_API_KEY` in `.env` and add `--mode llm`.
+  e. UI: `streamlit run app/streamlit_app.py` → upload the 5 PDFs → "Review uploaded files".
+  f. Tests: `pytest -q` (PDF-based tests are skipped with a clear message if the PDFs
+     are missing; all other tests run).
+  g. Expected result: `APPROVE` with the JSON from the assignment.
+  Then:
+  1. What it does (3 lines) and the core principle (LLM extracts/explains, rules decide).
+  2. Quick start: install, CLI (rules and llm mode), UI, tests.
+  3. Architecture: the mermaid pipeline diagram + one line per stage.
+  4. **Design decisions – why**: a table, one row per ADR (decision | why | trade-off),
+     linking to `docs/DECISIONS.md` for the full record.
+  5. How the recommendation is reached: the 4 criteria, fail-safe rule, severity levels,
+     and why this case is APPROVE despite the minor flags.
+  6. Output: the required JSON for the case + what `audit` contains; files in `output/`.
+  7. Quality: test strategy (unit / integration / negative scenarios / fake LLM / UI),
+     test count, LLM vs rules comparison result.
+  8. How it was built: spec-first, AI-assisted development with Claude Code
+     (CLAUDE.md, TASKS.md, PROGRESS.md, ADRs, review of every task).
+  9. Known limitations and future work (from INTERVIEW_PREP "limitations" + latency,
+     parallel extraction, eval set, per-CPT policy rules, OCR, PHI deployment).
+  10. Repository map (one line per folder/doc).
 - Self-review against CLAUDE.md coding rules; fix issues; final `pytest -q` and `ruff check .`.
+
+---
+
+## Task 9 – Publication prep (before pushing to GitHub)
+Goal: the repository contains only what the reviewers should see. The repo will be
+PUBLIC, so it must not contain Harel's material.
+-1. Commit the pending `docs/TASKS.md` / `docs/INTERVIEW_PREP.md` edits first
+   (`docs: review notes`) so the tree is clean.
+-0.5. README was written before the reviewer section was specified: add the
+   **"For reviewers – start here"** section (items a–g in Task 8) at the top of README,
+   remove `docs/ASSIGNMENT.md` from the repository map, and add a short "Problem
+   statement" paragraph (task, documents, APPROVE/MANUAL_REVIEW logic, expected result).
+   Mark ADR-004 as "Superseded in part by ADR-018 (tool offered with tool_choice auto)".
+0. Remove Harel's material from the repo: `data/case_PA-2025-847291/*.pdf` and
+   `docs/ASSIGNMENT.md` (keep a short problem statement in README instead, and make
+   CLAUDE.md point to README). Add `data/**/*.pdf` to `.gitignore` and a tracked
+   `data/case_PA-2025-847291/README.md` explaining where to put the 5 PDFs. The local
+   PDF files stay on disk (untracked) so everything still runs here.
+   Tests that need the PDFs must `pytest.skip("Sample PDFs not found – copy them into
+   data/case_PA-2025-847291/")` via a shared fixture in `tests/conftest.py`; all other
+   tests must still run. Verify both ways (with and without the PDFs).
+1. Move `docs/INTERVIEW_PREP.md` OUT of the repository to `../interview_notes/INTERVIEW_PREP.md`
+   (personal notes). Update `.claude/commands/task.md` and CLAUDE.md so nothing refers to it.
+2. These files are in git history. Remove them from all history with
+   `git filter-repo --path docs/INTERVIEW_PREP.md --path docs/ASSIGNMENT.md --path-glob 'data/*/*.pdf' --invert-paths` (install with
+   `.venv/bin/pip install git-filter-repo`; requires a clean working tree). Verify with
+   `git log --all -- docs/INTERVIEW_PREP.md docs/ASSIGNMENT.md 'data/*.pdf'` (must be empty).
+   Back up the PDFs and the notes before running filter-repo.
+3. Secret scan of the whole history: `git log -p --all | grep -nE "sk-ant|ANTHROPIC_API_KEY=.+"`
+   must find nothing; confirm `.env`, `.venv/`, caches and `.DS_Store` are not tracked.
+4. Confirm no absolute local paths or usernames in tracked files
+   (`git grep -n "/Users/"`).
+5. Make sure a fresh clone works exactly as the README's reviewer steps say: clone to a
+   temp dir, venv, install, `pytest -q` (PDF tests skipped), then copy the PDFs in and run
+   `pytest -q` and the CLI in rules mode.
+6. Do NOT create the remote or push – print the exact commands for the human:
+   `gh repo create <name> --public --source . --push` (or the git remote + push variant).

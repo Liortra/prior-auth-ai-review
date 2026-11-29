@@ -28,3 +28,10 @@ One entry per task: what was built, why, open points.
 - Priority is a dict, not if/else; all observations kept with source and evidence (ADR-014).
 - Sample case yields exactly the 5 expected flags (4 minor, 1 info), none material.
 - Open: UNGROUNDED_VALUE comes in task 6; the additional-lobe check is a proxy (only the main nodule's lobe is extracted); CXR-vs-CT discovery discrepancy intentionally not flagged.
+
+## Task 4 – Criteria and decision engine
+- `criteria.py` (4 criterion classes, `DEFAULT_CRITERIA`, public `coagulation_status`) and `decision.py` (`DecisionEngine`); 49 new tests (139 total). Sample case: 4 × PASS → APPROVE.
+- Missing data → UNKNOWN, never an exception; FAIL outranks UNKNOWN inside a criterion (ADR-015).
+- Lung-RADS must be documented for `SUSPICIOUS_NODULE` (needed for the "missing Lung-RADS" negative scenario) – deviates from the pure-OR wording in ARCHITECTURE §6.
+- Engine has no clinical knowledge; empty criteria list → MANUAL_REVIEW.
+- Open: ARCHITECTURE §6 wording should be aligned with ADR-015; `docs/CASE_ANALYSIS.md` has uncommitted edits from the review (not mine).

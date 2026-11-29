@@ -143,3 +143,21 @@ all checks.
 the documents show fewer than two distinct lobes for the nodule (secondary
 benign nodules are not extracted). `AGE_INCONSISTENT` compares each document's
 stated age with the age at that document's own date.
+
+---
+
+## ADR-015 – Criteria semantics: Lung-RADS is required; numbers beat prose; defects beat gaps
+**Context.** ARCHITECTURE §6 states `SUSPICIOUS_NODULE` as "Lung-RADS suspicious
+OR risk ≥ 65%", but the required negative scenario "missing Lung-RADS →
+MANUAL_REVIEW" cannot hold if a 71% risk alone passes.
+**Decision.** The Lung-RADS category must be documented (else `UNKNOWN`); once
+present, the criterion passes on a suspicious category or a risk ≥ threshold.
+Within a criterion a definite defect (`FAIL`) outranks missing data (`UNKNOWN`).
+In `NO_CONTRAINDICATION`, numeric INR/PTT always decide; an explicit "coagulation
+normal" statement only fills a missing number, never overrides an abnormal one.
+`coagulation_status()` is public so the report can reuse the same sub-check.
+The engine returns `MANUAL_REVIEW` when no criteria are configured.
+**Alternatives.** Pure OR rule (breaks the negative scenario); letting the
+generic "normal" statement win over INR 2.0 (unsafe).
+**Consequences.** A case with high modelled risk but no radiology category is
+reviewed by a human – deliberately conservative.

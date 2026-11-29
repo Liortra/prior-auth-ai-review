@@ -124,3 +124,22 @@ the same sentence; FEV1/DLCO prefer the pre-bronchodilator table row.
 **Consequences.** New layouts need new patterns; coverage beyond the sample
 case is explicitly not claimed (ADR-005). Procedure rationale is a concatenation
 of matched sentences/bullets, not a summary.
+
+---
+
+## ADR-014 – Consolidation and checks are table/registry driven
+**Context.** Source priority (ARCHITECTURE §4) and the consistency checks (§5)
+are policy that will change; the flags must not leak PHI.
+**Decision.** `consolidation.PRIORITY` is a dict of field → ordered doc types
+(unlisted types rank last, stable by input order); fields that combine sources
+(max malignancy risk, any-true tissue sampling, union of pending items) are
+`MERGERS` functions. `stated_age` and `document_date` are observed per document
+but never consolidated. Each check is a class registered in `DEFAULT_CHECKS`;
+the six "do documents agree?" checks share one base class. Flag messages name
+fields and documents, never values.
+**Alternatives.** if/else per field (violates Open/Closed); one function holding
+all checks.
+**Consequences.** `CPT_ADDITIONAL_LOBE_UNSUPPORTED` is a proxy: it fires when
+the documents show fewer than two distinct lobes for the nodule (secondary
+benign nodules are not extracted). `AGE_INCONSISTENT` compares each document's
+stated age with the age at that document's own date.

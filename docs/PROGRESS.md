@@ -22,3 +22,9 @@ One entry per task: what was built, why, open points.
 - All field groups run on every doc with label-anchored regexes (ADR-013); evidence = the matched source line, verified verbatim in tests.
 - Main nodule = first size followed by "nodule" (skips "1.25mm slice thickness"); FEV1/DLCO take the pre-BD table row first.
 - Open: form yields `nodule_size "18mm"` and rationale as concatenated sentences (not a summary); malignancy risk limited to Brock/Mayo; names must be ALL CAPS "LAST, FIRST [M.]".
+
+## Task 3 – Consolidation and consistency checks
+- `consolidation.py` (`consolidate`, data-driven `PRIORITY` + `MERGERS`) and `consistency.py` (11 check classes, `DEFAULT_CHECKS`, `run_checks`); 38 new tests (90 total).
+- Priority is a dict, not if/else; all observations kept with source and evidence (ADR-014).
+- Sample case yields exactly the 5 expected flags (4 minor, 1 info), none material.
+- Open: UNGROUNDED_VALUE comes in task 6; the additional-lobe check is a proxy (only the main nodule's lobe is extracted); CXR-vs-CT discovery discrepancy intentionally not flagged.

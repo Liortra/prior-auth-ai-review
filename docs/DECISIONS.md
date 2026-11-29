@@ -228,3 +228,20 @@ auto worked; revisit if tool-call misses appear); parsing free-text JSON.
 **Consequences.** Slightly weaker guarantee that the tool is called, covered by the
 fallback and by tests; extraction text may vary between runs, the status cannot.
 The explainer prompt now asks for at most two sentences (the reason was ~560 characters).
+
+---
+
+## ADR-019 – UI details: render-only, session state, temp-dir uploads
+**Context.** ADR-010 says the UI only calls the pipeline.
+**Decision.** `app/streamlit_app.py` calls `build_pipeline(...).run()` and renders
+`to_required_json(...)` (including `audit`); all content (criteria, flags, evidence,
+fallbacks) comes from the report, nothing is recomputed. The result lives in
+`st.session_state` so the download button does not lose it on rerun. Uploaded PDFs
+are written to a temporary directory and read by the normal `ingestion.load_files`
+(one ingestion path, deleted afterwards). The sidebar shows only whether a key is
+configured, never the key. Errors from the pipeline (`PAReviewError`) are shown as
+messages, not stack traces. `main()` runs under `if __name__ == "__main__"` so the
+module can be imported in tests.
+**Consequences.** Smoke-tested with Streamlit's `AppTest` offline (sample case, error
+path) plus a direct test of the upload helper; the file-picker widget itself is not
+driven by a test.

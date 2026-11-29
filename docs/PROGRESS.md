@@ -54,3 +54,8 @@ One entry per task: what was built, why, open points.
 - The first live call failed on all documents (forced `tool_choice` rejected; no `temperature` in the SDK) and the pipeline fell back to rules and recorded it – fix in ADR-018 (`tool_choice: auto`, no sampling params). Explainer prompt tightened to ≤ 2 sentences.
 - Prompt for extraction unchanged: it needed no fixes. 3 new tests for the compare script's diff logic (198 total); no unit test uses the network.
 - Open: LLM output varies between runs (no temperature control) – status cannot; `coagulation_normal` is left null by the LLM for "PT/INR normal".
+
+## Task 7 – Streamlit UI
+- `app/streamlit_app.py`: sidebar (mode, API-key status only), sample button or PDF upload, status badge, reason, summary table, criteria ✅/❌/❔, flags grouped by severity, evidence expander, run details, JSON download; 4 new tests via `AppTest` (202 total). Headless start returns HTTP 200.
+- No business logic: renders the report/audit only; result kept in session state; uploads go through `ingestion.load_files` via a temp dir (ADR-019).
+- Open: the file-uploader widget is not driven by a test (helper tested directly); layout not visually reviewed in a browser by me.

@@ -48,3 +48,9 @@ One entry per task: what was built, why, open points.
 - LLM explains APPROVE only; MANUAL_REVIEW reasons stay deterministic; no patient identifiers are sent to the explainer.
 - Security: `Settings.anthropic_api_key` hidden from `repr`; `tests/conftest.py` blanks the key. A failing test earlier printed the key from the developer's `.env` into the session output – consider rotating that key.
 - Open: no live run yet (task 6b); prompt untested against real Claude output; `temperature=0` may be rejected by some newer models.
+
+## Task 6b – Live LLM verification
+- Live run `--mode llm` on the sample: `APPROVE`, 4 × PASS, no fallbacks, no `UNGROUNDED_VALUE`/`WEAK_EVIDENCE`, reason 302 chars; saved to `output/output_llm.json`. `scripts/compare_modes.py` + `docs/LLM_VS_RULES.md`: 7 wording-level differences in 69 fields, none on decision-critical values.
+- The first live call failed on all documents (forced `tool_choice` rejected; no `temperature` in the SDK) and the pipeline fell back to rules and recorded it – fix in ADR-018 (`tool_choice: auto`, no sampling params). Explainer prompt tightened to ≤ 2 sentences.
+- Prompt for extraction unchanged: it needed no fixes. 3 new tests for the compare script's diff logic (198 total); no unit test uses the network.
+- Open: LLM output varies between runs (no temperature control) – status cannot; `coagulation_normal` is left null by the LLM for "PT/INR normal".

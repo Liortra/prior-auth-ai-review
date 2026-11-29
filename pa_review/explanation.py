@@ -77,9 +77,10 @@ class TemplateExplainer:
 
 _EXPLAINER_SYSTEM = """\
 You write the short justification of a prior-authorization decision that was ALREADY made by deterministic rules.
-Write 1 to 3 plain sentences for a utilisation-management reviewer. State the key findings (nodule location, size, \
-Lung-RADS), why the requested procedure fits, and the pulmonary/coagulation status. Use only the facts provided; \
-do not add new facts, and do not mention the rule engine. The decision is APPROVE: never suggest otherwise.
+Write at most 2 plain sentences (under 350 characters in total) for a utilisation-management reviewer: first the \
+key finding (nodule location, size, Lung-RADS) and that tissue diagnosis is supported, then why the requested \
+procedure fits the lesion location and the patient's pulmonary condition. Use only the facts provided; do not add \
+new facts, do not list lab values, and do not mention the rule engine. The decision is APPROVE: never suggest otherwise.
 """
 
 _PRIVATE_FIELDS = frozenset({"patient_name", "date_of_birth", "mrn", "case_id", "requesting_provider"})

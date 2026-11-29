@@ -35,14 +35,14 @@ def client(sdk) -> AnthropicClient:
     return AnthropicClient(Settings(anthropic_api_key="x", model="m", max_tokens=123), sdk=sdk)
 
 
-def test_call_tool_forces_tool_and_uses_temperature_zero():
+def test_call_tool_offers_tool_and_sends_no_sampling_params():
     sdk = FakeSDK(response([tool_block()]))
     assert client(sdk).call_tool("sys", "usr", "t", {"type": "object"}) == {"a": 1}
     call = sdk.calls[0]
-    assert call["temperature"] == 0
+    assert "temperature" not in call
     assert call["max_tokens"] == 123
     assert call["model"] == "m"
-    assert call["tool_choice"] == {"type": "tool", "name": "t"}
+    assert call["tool_choice"] == {"type": "auto"}
     assert call["tools"][0]["input_schema"] == {"type": "object"}
     assert call["messages"] == [{"role": "user", "content": "usr"}]
 

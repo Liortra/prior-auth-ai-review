@@ -27,7 +27,11 @@ class LLMClient(Protocol):
 
 
 class AnthropicClient:
-    """Claude via the Anthropic SDK: temperature 0, timeout, retries, errors as ``LLMError``."""
+    """Claude via the Anthropic SDK: timeout, retries, errors as ``LLMError``.
+
+    No sampling parameters are sent: current SDK/models reject ``temperature``. Reproducibility of the
+    decision comes from validation, grounding and deterministic rules, not from sampling (ADR-018).
+    """
 
     def __init__(self, settings: Settings, sdk: anthropic.Anthropic | None = None) -> None:
         self.model = settings.model
@@ -37,12 +41,12 @@ class AnthropicClient:
         )
 
     def call_tool(self, system: str, user: str, tool_name: str, schema: dict[str, Any]) -> dict[str, Any]:
-        """Force a call of ``tool_name`` and return its validated-by-caller JSON input."""
+        """Ask for a call of ``tool_name`` (prompted, not forced) and return its JSON input; the caller validates it."""
         response = self._create(
             system,
             user,
             tools=[{"name": tool_name, "description": "Record the extracted facts.", "input_schema": schema}],
-            tool_choice={"type": "tool", "name": tool_name},
+            tool_choice={"type": "auto"},  # forced tool_choice is rejected by current models (ADR-018)
         )
         for block in response.content:
             if block.type == "tool_use" and block.name == tool_name and isinstance(block.input, dict):
@@ -62,7 +66,6 @@ class AnthropicClient:
             response = self._sdk.messages.create(
                 model=self.model,
                 max_tokens=self._max_tokens,
-                temperature=0,
                 system=system,
                 messages=[{"role": "user", "content": user}],
                 **extra,

@@ -212,3 +212,19 @@ fall back to the template, while CLAUDE.md requires every fallback to be recorde
 dropping instead of flagging weak evidence (too aggressive on terse rules quotes).
 **Consequences.** An LLM that omits quotes degrades safely to MANUAL_REVIEW
 rather than approving on unverifiable data.
+
+---
+
+## ADR-018 – Anthropic client: offered (not forced) tool call, no sampling parameters
+**Context.** The first live run (task 6b) failed on every extraction: the model
+rejects `tool_choice` of type `tool`/`any` (HTTP 400), and the installed SDK's
+`messages.create` has no `temperature`.
+**Decision.** `call_tool` passes the tool with `tool_choice: auto`; the system prompt says
+"call the tool exactly once", and a response without the tool call is an `LLMError`
+(→ fallback to rules). No sampling parameters are sent. Reproducibility comes from
+Pydantic validation, grounding and the deterministic decision, not from sampling.
+**Alternatives.** Structured-output / JSON-schema response format (not needed once
+auto worked; revisit if tool-call misses appear); parsing free-text JSON.
+**Consequences.** Slightly weaker guarantee that the tool is called, covered by the
+fallback and by tests; extraction text may vary between runs, the status cannot.
+The explainer prompt now asks for at most two sentences (the reason was ~560 characters).

@@ -84,5 +84,5 @@ One entry per task: what was built, why, open points.
 ## Task 10 – CI, repo polish, final verification
 - `.github/workflows/ci.yml` (push + pull_request; Python 3.11 and 3.13 (streamlit>=1.67 needs 3.11+); install, `ruff check`, `ruff format --check`, `pytest -q` – PDF tests skip, no key, no network); CI badge and the repository URL in the README reviewer steps.
 - Outside the repo: removed the pre-rewrite `../pa_review.bundle`; final numbers go to `../interview_notes/`.
-- Open: push, CI result, repo metadata, public-clone simulation and the live LLM check are pending (see the task summary).
+- Verified after the push: CI green on Python 3.11 and 3.13; repo description and topics set; a clone of the public URL followed the README reviewer steps a–g without changes (CLI `APPROVE`, 210 tests, UI starts, upload path `APPROVE`); live LLM run `APPROVE`, no fallbacks, ~29 s.
 - Python floor raised to 3.11 (streamlit>=1.67 needs it): `requires-python`, ruff `target-version`, CI matrix 3.11/3.13, README and CLAUDE.md; ruff's UP042 then required `Severity`, `CheckStatus`, `Status` to be `StrEnum` (values and JSON output unchanged).

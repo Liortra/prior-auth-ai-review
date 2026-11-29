@@ -59,7 +59,7 @@ No PET-CT report is attached (SUVmax appears only in the form and the clinical n
 | PET_REPORT_MISSING | minor | SUVmax cited, no PET report in the package (form checkbox lists it) |
 | CPT_ADDITIONAL_LOBE_UNSUPPORTED | minor | 31632 = "each additional lobe", but the suspicious target is in the RUL only (the 4 mm LLL nodule is "likely benign") |
 | CPT_NAVIGATION_CODE_MISSING | minor | robotic navigational bronchoscopy usually billed with +31627 |
-| AGE_INCONSISTENT | minor | form/notes say 72; DOB 1952-03-15 → 73 on 2025-11-10 (PFT correctly says 73) |
+| AGE_INCONSISTENT | minor | form, notes and CT history say 72; DOB 1952-03-15 → 73 on each document date (PFT correctly says 73) |
 | PENDING_PREPROCEDURE_ITEMS | info | EKG not yet obtained |
 
 Also noted, not implemented as a flag: the form says the nodule was first seen

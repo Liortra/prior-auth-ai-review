@@ -17,6 +17,7 @@ Time budget ≈ 2 h total.
 | 4 | Criteria + decision engine | 15 min |
 | 5 | Explanation + report + pipeline + CLI + golden test | 20 min |
 | 6 | LLM client + LLM extractor + grounding + LLM explainer | 20 min |
+| 6b | Live LLM verification (when the API key exists) | 10 min |
 | 7 | Streamlit UI | 10 min |
 | 8 | README, output.json, final review | 10 min |
 
@@ -134,15 +135,37 @@ by mutating extractions before consolidation → MANUAL_REVIEW with the right re
   constant; schema = `DocExtraction.model_json_schema()`; validate with Pydantic;
   set `source`/`doc_type` from the Document (do not trust the LLM for these).
 - `pa_review/extraction/grounding.py`: `ground(extraction, doc) -> (DocExtraction, list[Flag])`.
+  Two levels: (1) the quote must exist in the source text, else drop the value and
+  raise `UNGROUNDED_VALUE` (minor); (2) for scalar values (numbers, short codes such as
+  Lung-RADS, MRN, dates in the source format) check that the value appears in its quote,
+  else raise `WEAK_EVIDENCE` (info) without dropping. Apply level 2 to the rules
+  extractor output too (some rules quotes are the first matching line only).
 - `LLMExplainer(client)` in explanation.py: given facts, decision and checks,
   write 1–3 sentences; must not contradict the status; on any error fall back to
   `TemplateExplainer`.
+- Tighten `TemplateExplainer` APPROVE reason to at most 2 sentences in the style of
+  the assignment's expected reason: finding (lobe, size, Lung-RADS) + recommendation,
+  then why the approach fits (lesion location + COPD / pneumothorax risk). No verbatim
+  rationale paste and no flag codes – flags are already in `audit`. Keep MANUAL_REVIEW
+  reasons listing the blocking rules.
 - Pipeline: LLM extraction failure for a document → RulesExtractor for that
   document; record in `audit.fallbacks`.
 
 **Tests** with `FakeLLMClient` (returns canned dicts): valid output parsed;
 invalid output → fallback; hallucinated value with fake quote is dropped and flagged;
 explainer error → template reason. No network.
+
+---
+
+## Task 6b – Live LLM verification (needs `ANTHROPIC_API_KEY` in `.env`)
+- Run `python -m pa_review data/case_PA-2025-847291 --mode llm --out output/output_llm.json`.
+- Write `scripts/compare_modes.py`: run rules and LLM extraction, print a per-field
+  table of disagreements (field, rules value, LLM value, source). Save the result to
+  `docs/LLM_VS_RULES.md`.
+- If the LLM misses or mis-reads fields, improve the prompt / field descriptions
+  (not the decision logic). Record notable prompt changes in PROGRESS.
+- Confirm `status == APPROVE`, no `UNGROUNDED_VALUE` flags, and a short reason.
+- No unit tests may call the network; this task is a manual verification run.
 
 ---
 

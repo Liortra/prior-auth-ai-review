@@ -68,6 +68,7 @@ tests/integration/   # full pipeline on the sample case (golden output)
   catches LLM failures and falls back to the rules extractor / template explainer,
   recording the fallback in `audit`.
 - Never log full document text or PHI. Log field names and statuses only.
+- Never read, print or echo `.env` or the API key; code reads it only via `config.Settings`.
 - Docstrings on public classes/functions: what + why, not how.
 - All code, comments, docs and commit messages in English.
 

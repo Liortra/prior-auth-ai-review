@@ -104,14 +104,15 @@ authoritative source is chosen. All observations are kept for checks and audit.
 ## 6. Approval criteria (`criteria.py`)
 
 Each criterion returns `PASS`, `FAIL` or `UNKNOWN` with detail and evidence.
+Inside a criterion FAIL outranks UNKNOWN. An empty criteria list yields MANUAL_REVIEW.
 Thresholds come from `config.py`.
 
 | ID | Assignment rule | Implementation |
 |---|---|---|
-| `SUSPICIOUS_NODULE` | Suspicious nodule requiring work-up | nodule documented AND (Lung-RADS ∈ {4A, 4B, 4X} OR malignancy risk ≥ `HIGH_RISK_MALIGNANCY_PERCENT`) |
+| `SUSPICIOUS_NODULE` | Suspicious nodule requiring work-up | nodule documented AND Lung-RADS category documented (else UNKNOWN), then Lung-RADS ∈ {4A, 4B, 4X} OR malignancy risk ≥ `HIGH_RISK_MALIGNANCY_PERCENT` (ADR-015) |
 | `TISSUE_SAMPLING_RECOMMENDED` | Medical recommendation for tissue sampling | `tissue_sampling_recommended` is True in at least one clinical source |
 | `PROCEDURE_MATCHES_FINDINGS` | Procedure fits findings and patient | procedure is a bronchoscopic lung biopsy AND CPT has a biopsy code (31628/31629) AND ICD has a nodule code (R91.1/R91.8) AND a rationale for the approach is documented |
-| `NO_CONTRAINDICATION` | Pre-procedure tests show no clear contraindication | INR ≤ `MAX_INR`, platelets ≥ `MIN_PLATELETS_K`, PTT ≤ `MAX_PTT_SECONDS` (or explicit "coagulation normal"), FEV1 ≥ `MIN_FEV1_PERCENT` |
+| `NO_CONTRAINDICATION` | Pre-procedure tests show no clear contraindication | INR ≤ `MAX_INR`, platelets ≥ `MIN_PLATELETS_K`, PTT ≤ `MAX_PTT_SECONDS`, FEV1 ≥ `MIN_FEV1_PERCENT`; numeric lab values decide, an explicit "coagulation normal" statement only fills a missing number (ADR-015) |
 
 ## 7. Decision engine (`decision.py`)
 

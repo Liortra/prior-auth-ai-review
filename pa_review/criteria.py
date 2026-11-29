@@ -65,6 +65,8 @@ class _BaseCriterion:
 
 
 class SuspiciousNodule(_BaseCriterion):
+    """Criterion 1: a documented nodule that is suspicious by Lung-RADS category or malignancy risk."""
+
     id = "SUSPICIOUS_NODULE"
     description = "Suspicious nodule requiring work-up"
     _FIELDS = ("nodule_size", "nodule_location", "lung_rads", "malignancy_risk_text")
@@ -96,6 +98,8 @@ class SuspiciousNodule(_BaseCriterion):
 
 
 class TissueSamplingRecommended(_BaseCriterion):
+    """Criterion 2: a clinical document recommends tissue sampling."""
+
     id = "TISSUE_SAMPLING_RECOMMENDED"
     description = "Medical recommendation for tissue sampling"
 
@@ -111,6 +115,8 @@ class TissueSamplingRecommended(_BaseCriterion):
 
 
 class ProcedureMatchesFindings(_BaseCriterion):
+    """Criterion 3: bronchoscopic biopsy with biopsy CPT, nodule ICD-10 and a documented rationale."""
+
     id = "PROCEDURE_MATCHES_FINDINGS"
     description = "Procedure fits the findings and the patient"
     _BRONCHOSCOPIC = re.compile(r"bronchosc|transbronchial", re.IGNORECASE)
@@ -157,6 +163,8 @@ def coagulation_status(facts: CaseFacts, thresholds: Thresholds) -> CoagulationS
 
 
 class NoContraindication(_BaseCriterion):
+    """Criterion 4: coagulation, platelets and FEV1 within the configured safety limits."""
+
     id = "NO_CONTRAINDICATION"
     description = "Pre-procedure tests show no clear contraindication"
 

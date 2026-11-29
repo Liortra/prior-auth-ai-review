@@ -20,7 +20,7 @@ from pa_review.extraction.llm import LLMExtractor
 from pa_review.extraction.rules import RulesExtractor
 from pa_review.ingestion import load_folder
 from pa_review.llm_client import AnthropicClient, LLMClient
-from pa_review.models import CaseReport, DocExtraction, Document, Flag
+from pa_review.models import CaseFacts, CaseReport, CheckResult, Decision, DocExtraction, Document, Flag
 from pa_review.report import build_report, to_required_json
 
 Mode = Literal["auto", "rules", "llm"]
@@ -124,7 +124,13 @@ class Pipeline:
             return self._fallback_extractor.extract(doc)
 
     def _explain(
-        self, facts, decision, results, flags, fallbacks: list[dict[str, str]], notify: ProgressCallback
+        self,
+        facts: CaseFacts,
+        decision: Decision,
+        results: Sequence[CheckResult],
+        flags: Sequence[Flag],
+        fallbacks: list[dict[str, str]],
+        notify: ProgressCallback,
     ) -> tuple[str, str]:
         try:
             return self._explainer.explain(facts, decision, results, flags), self._explainer.name

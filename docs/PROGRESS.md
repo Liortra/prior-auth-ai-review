@@ -69,3 +69,9 @@ One entry per task: what was built, why, open points.
 - `.streamlit/config.toml` theme; `app/streamlit_app.py` split into small render functions: header + "How it works" (5 steps), large green/amber banner, `st.metric` row, 4 criteria cards, coloured severity badges, tabs (Summary | Evidence | Run details | JSON), sidebar About box, text-only footer. 2 new + 3 updated UI tests (210 total).
 - Presentation only: no change to pipeline, results or JSON; no custom HTML/CSS, no logos (ADR-021).
 - Open: footer name "Lior Trachtman" taken from the git author (task text had a placeholder) – check it; not reviewed visually in a browser (headless start returns 200).
+
+## Task 8 – README, output, review
+- Prompt fix: evidence quotes must be complete clauses (6+ words), may span a line break; live re-run (`--mode llm`): `APPROVE`, no fallbacks, no ungrounded values, tissue-sampling quotes are now full sentences (some rationale quotes are still short fragments).
+- Outputs: `output/output.json` + `output_strict.json` (rules, reproducible) and `output_llm.json` (live) – ADR-022. README written for the reviewers (10 sections, ADR table, mermaid diagram, JSON, quality, limitations, repo map).
+- Self-review against CLAUDE.md: added missing docstrings on public criteria/check classes and models, typed `Pipeline._explain`; no magic clinical numbers, no `type: ignore`, no prints outside the CLI. 210 tests, ruff clean.
+- Open: task 9 (publication prep) still pending; README links nothing from `docs/INTERVIEW_PREP.md` on purpose; some LLM quotes remain short.

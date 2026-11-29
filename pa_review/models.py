@@ -148,6 +148,8 @@ class CaseFacts(BaseModel):
 
 
 class Severity(str, Enum):
+    """How much an inconsistency matters for the decision."""
+
     MATERIAL = "material"  # blocks auto-approval -> MANUAL_REVIEW
     MINOR = "minor"  # reported to the reviewer, does not block
     INFO = "info"  # context only
@@ -163,6 +165,8 @@ class Flag(BaseModel):
 
 
 class CheckStatus(str, Enum):
+    """Outcome of one criterion; UNKNOWN (missing data) blocks approval like FAIL."""
+
     PASS = "PASS"
     FAIL = "FAIL"
     UNKNOWN = "UNKNOWN"  # required data missing -> treated like FAIL (fail-safe)
@@ -179,16 +183,22 @@ class CheckResult(BaseModel):
 
 
 class Status(str, Enum):
+    """Final recommendation. There is deliberately no DENY."""
+
     APPROVE = "APPROVE"
     MANUAL_REVIEW = "MANUAL_REVIEW"
 
 
 class Decision(BaseModel):
+    """Deterministic outcome plus the reasons that blocked approval."""
+
     status: Status
     blocking_reasons: list[str] = Field(default_factory=list)
 
 
 class Recommendation(BaseModel):
+    """The recommendation block of the required output."""
+
     status: Status
     reason: str
 

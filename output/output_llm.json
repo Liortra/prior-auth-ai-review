@@ -25,7 +25,7 @@
   },
   "recommendation": {
     "status": "APPROVE",
-    "reason": "An 18 mm part-solid, spiculated right upper lobe (posterior segment) nodule is Lung-RADS 4B, so tissue diagnosis is supported. Robotic bronchoscopic biopsy suits this peripheral lesion reachable via the airways and carries a lower pneumothorax risk than a transthoracic approach in a patient with COPD."
+    "reason": "An 18 mm part-solid, spiculated right upper lobe (posterior segment) nodule is Lung-RADS 4B, which supports tissue diagnosis. Robotic bronchoscopic biopsy suits this peripheral, airway-accessible lesion and carries lower pneumothorax risk than a transthoracic approach, which matters given the patient's COPD."
   },
   "audit": {
     "extraction_mode": "llm",
@@ -61,16 +61,14 @@
         "status": "PASS",
         "detail": "Lung-RADS 4B is in the suspicious range",
         "evidence": [
-          "01_Prior_Auth_Request_Form.pdf: 18mm part-solid nodule with spiculated margins",
-          "02_Clinical_Notes_H_and_P.pdf: 18mm part-solid nodule in the right upper lobe, posterior segment",
-          "03_CT_Chest_Report.pdf: There is an 18 x 15 mm part-solid nodule in the right upper lobe, posterior segment (series 3, image 47).",
-          "01_Prior_Auth_Request_Form.pdf: right upper lobe posterior segment (segment 2)",
-          "03_CT_Chest_Report.pdf: 18mm part-solid nodule in the right upper lobe, posterior segment, with 12mm solid component and",
-          "01_Prior_Auth_Request_Form.pdf: Category 4B",
-          "02_Clinical_Notes_H_and_P.pdf: Lung-RADS 4B.",
+          "01_Prior_Auth_Request_Form.pdf: 72-year-old female with incidentally discovered 18mm right upper lobe pulmonary nodule.",
+          "02_Clinical_Notes_H_and_P.pdf: The CT revealed an\n18mm part-solid nodule in the right upper lobe, posterior segment.",
+          "03_CT_Chest_Report.pdf: There is an 18 x 15 mm part-solid nodule in the right upper lobe, posterior segment",
+          "01_Prior_Auth_Request_Form.pdf: upper lobe posterior segment (segment 2). PET-CT on 10/28/2025 demonstrated moderate FDG uptake",
+          "01_Prior_Auth_Request_Form.pdf: Lung-RADS Classification: Category 4B (>15mm solid nodule or part-solid with solid component ‡8mm)",
+          "02_Clinical_Notes_H_and_P.pdf: Lung-RADS 4B. Brock model probability of malignancy 68%.",
           "03_CT_Chest_Report.pdf: Lung-RADS Category: 4B",
-          "01_Prior_Auth_Request_Form.pdf: Brock Model probability of malignancy: 68%. Mayo Clinic Model: 71%.",
-          "02_Clinical_Notes_H_and_P.pdf: Brock model probability of malignancy 68%."
+          "01_Prior_Auth_Request_Form.pdf: Brock Model probability of malignancy: 68%. Mayo Clinic Model: 71%."
         ]
       },
       {
@@ -79,8 +77,8 @@
         "status": "PASS",
         "detail": "Tissue sampling is recommended in the clinical documents",
         "evidence": [
-          "01_Prior_Auth_Request_Form.pdf: tissue diagnosis is",
-          "02_Clinical_Notes_H_and_P.pdf: tissue diagnosis is warranted prior to consideration of definitive",
+          "01_Prior_Auth_Request_Form.pdf: Given the high probability of malignancy and nodule characteristics, tissue diagnosis is\nrequired.",
+          "02_Clinical_Notes_H_and_P.pdf: tissue diagnosis is warranted prior to consideration of definitive\ntherapy.",
           "03_CT_Chest_Report.pdf: Recommendation: PET-CT and tissue sampling recommended."
         ]
       },
@@ -92,8 +90,8 @@
         "evidence": [
           "01_Prior_Auth_Request_Form.pdf: Procedure/Service: Robotic-Assisted Transbronchial Lung Biopsy",
           "01_Prior_Auth_Request_Form.pdf: 31629 - Bronchoscopy with transbronchial lung biopsy",
-          "01_Prior_Auth_Request_Form.pdf: R91.1 - Solitary pulmonary nodule",
-          "01_Prior_Auth_Request_Form.pdf: is not accessible via conventional",
+          "01_Prior_Auth_Request_Form.pdf: ICD-10 Diagnosis: R91.1 - Solitary pulmonary nodule",
+          "01_Prior_Auth_Request_Form.pdf: The nodule location in the peripheral RUL (segment 2) is not accessible via conventional",
           "02_Clinical_Notes_H_and_P.pdf: This approach is preferred over CT-guided transthoracic biopsy given:"
         ]
       },
@@ -105,12 +103,11 @@
         "evidence": [
           "04_Laboratory_Results.pdf: INR 1.0 0.9-1.1",
           "04_Laboratory_Results.pdf: PTT 28.4 seconds 25.0-35.0",
-          "02_Clinical_Notes_H_and_P.pdf: PT/INR normal.",
-          "04_Laboratory_Results.pdf: No evidence of coagulopathy.",
+          "04_Laboratory_Results.pdf: No evidence of coagulopathy. Renal function adequate.",
           "04_Laboratory_Results.pdf: Platelet Count 245 x10³/µL 150-400",
-          "01_Prior_Auth_Request_Form.pdf: FEV1 62% predicted",
+          "01_Prior_Auth_Request_Form.pdf: patient has underlying COPD with FEV1 62% predicted",
           "02_Clinical_Notes_H_and_P.pdf: - FEV1: 1.52L (62% predicted)",
-          "05_Pulmonary_Function_Tests.pdf: FEV1 (L) 1.52 2.45 62% 1.61 66% +6%"
+          "05_Pulmonary_Function_Tests.pdf: Moderate obstructive ventilatory defect (FEV1 62% predicted, FEV1/FVC 64%)"
         ]
       }
     ],
@@ -165,29 +162,29 @@
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
           "value": "PA-2025-847291",
-          "quote": "Tracking #: PA-2025-847291"
+          "quote": "Tracking #: PA-2025-847291 Priority: n Urgent n Routine"
         }
       ],
       "patient_name": [
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
           "value": "Margaret A. Johnson",
-          "quote": "Beneficiary Name: JOHNSON, MARGARET A."
+          "quote": "Beneficiary Name: JOHNSON, MARGARET A. Date of Birth: 03/15/1952"
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": "Margaret A. Johnson",
-          "quote": "Patient: JOHNSON, MARGARET A."
+          "quote": "Patient: JOHNSON, MARGARET A. DOB: 03/15/1952 MRN: 847291"
         },
         {
           "source": "03_CT_Chest_Report.pdf",
           "value": "Margaret A. Johnson",
-          "quote": "Patient: JOHNSON, MARGARET A."
+          "quote": "Patient: JOHNSON, MARGARET A. Accession #: CT-2025-284751"
         },
         {
           "source": "04_Laboratory_Results.pdf",
           "value": "Margaret A. Johnson",
-          "quote": "Patient: JOHNSON, MARGARET A."
+          "quote": "Patient: JOHNSON, MARGARET A. Collection Date: 11/08/2025 08:15"
         },
         {
           "source": "05_Pulmonary_Function_Tests.pdf",
@@ -199,61 +196,61 @@
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
           "value": "1952-03-15",
-          "quote": "Date of Birth: 03/15/1952"
+          "quote": "Beneficiary Name: JOHNSON, MARGARET A. Date of Birth: 03/15/1952"
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": "1952-03-15",
-          "quote": "DOB: 03/15/1952"
+          "quote": "Patient: JOHNSON, MARGARET A. DOB: 03/15/1952 MRN: 847291"
         },
         {
           "source": "03_CT_Chest_Report.pdf",
           "value": "1952-03-15",
-          "quote": "DOB: 03/15/1952"
+          "quote": "DOB: 03/15/1952 Exam Date: 10/15/2025"
         },
         {
           "source": "04_Laboratory_Results.pdf",
           "value": "1952-03-15",
-          "quote": "DOB: 03/15/1952"
+          "quote": "DOB: 03/15/1952 Report Date: 11/08/2025 14:32"
         },
         {
           "source": "05_Pulmonary_Function_Tests.pdf",
           "value": "1952-03-15",
-          "quote": "DOB: 03/15/1952 (Age: 73)"
+          "quote": "DOB: 03/15/1952 (Age: 73) Report Date: 11/05/2025"
         }
       ],
       "mrn": [
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": "847291",
-          "quote": "MRN: 847291"
+          "quote": "Patient: JOHNSON, MARGARET A. DOB: 03/15/1952 MRN: 847291"
         },
         {
           "source": "03_CT_Chest_Report.pdf",
           "value": "847291",
-          "quote": "MRN: 847291"
+          "quote": "MRN: 847291 Exam Time: 10:42 AM"
         },
         {
           "source": "04_Laboratory_Results.pdf",
           "value": "847291",
-          "quote": "MRN: 847291"
+          "quote": "MRN: 847291 Accession #: LAB-2025-9847291"
         },
         {
           "source": "05_Pulmonary_Function_Tests.pdf",
           "value": "847291",
-          "quote": "MRN: 847291"
+          "quote": "MRN: 847291 Height: 64 inches (163 cm)"
         }
       ],
       "stated_age": [
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
           "value": 72,
-          "quote": "72-year-old female"
+          "quote": "72-year-old female with incidentally discovered 18mm right upper lobe pulmonary nodule."
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": 72,
-          "quote": "Mrs. Johnson is a 72-year-old female"
+          "quote": "Mrs. Johnson is a 72-year-old female referred for evaluation of a pulmonary nodule."
         },
         {
           "source": "03_CT_Chest_Report.pdf",
@@ -263,29 +260,29 @@
         {
           "source": "05_Pulmonary_Function_Tests.pdf",
           "value": 73,
-          "quote": "DOB: 03/15/1952 (Age: 73)"
+          "quote": "DOB: 03/15/1952 (Age: 73) Report Date: 11/05/2025"
         }
       ],
       "document_date": [
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
           "value": "2025-11-15",
-          "quote": "Date Submitted: November 15, 2025"
+          "quote": "Date Submitted: November 15, 2025 Request Type: n Standard n Expedited"
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": "2025-11-10",
-          "quote": "DOS: 11/10/2025"
+          "quote": "DOS: 11/10/2025 ProviderD:avid Chen, MD Visit Type: New Consult"
         },
         {
           "source": "03_CT_Chest_Report.pdf",
           "value": "2025-10-15",
-          "quote": "Exam Date: 10/15/2025"
+          "quote": "DOB: 03/15/1952 Exam Date: 10/15/2025"
         },
         {
           "source": "04_Laboratory_Results.pdf",
           "value": "2025-11-08",
-          "quote": "Report Date: 11/08/2025 14:32"
+          "quote": "Patient: JOHNSON, MARGARET A. Collection Date: 11/08/2025 08:15"
         },
         {
           "source": "05_Pulmonary_Function_Tests.pdf",
@@ -297,12 +294,17 @@
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
           "value": "David Chen, MD",
-          "quote": "Provider Name: David Chen, MD"
+          "quote": "Provider Name: David Chen, MD Specialty: Pulmonology"
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": "David Chen, MD",
-          "quote": "David Chen, MD"
+          "quote": "David Chen, MD\nPulmonary & Critical Care Medicine"
+        },
+        {
+          "source": "04_Laboratory_Results.pdf",
+          "value": "David Chen, MD",
+          "quote": "Ordering MD: David Chen, MD Status: FINAL"
         }
       ],
       "procedure": [
@@ -332,7 +334,7 @@
             "J44.9",
             "Z77.22"
           ],
-          "quote": "R91.1 - Solitary pulmonary nodule"
+          "quote": "ICD-10 Diagnosis: R91.1 - Solitary pulmonary nodule"
         }
       ],
       "requested_date": [
@@ -352,64 +354,64 @@
       "nodule_location": [
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
-          "value": "right upper lobe, posterior segment (segment 2)",
-          "quote": "right upper lobe posterior segment (segment 2)"
+          "value": "right upper lobe posterior segment (segment 2)",
+          "quote": "upper lobe posterior segment (segment 2). PET-CT on 10/28/2025 demonstrated moderate FDG uptake"
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": "right upper lobe, posterior segment",
-          "quote": "18mm part-solid nodule in the right upper lobe, posterior segment"
+          "quote": "The CT revealed an\n18mm part-solid nodule in the right upper lobe, posterior segment."
         },
         {
           "source": "03_CT_Chest_Report.pdf",
           "value": "right upper lobe, posterior segment",
-          "quote": "18mm part-solid nodule in the right upper lobe, posterior segment, with 12mm solid component and"
+          "quote": "There is an 18 x 15 mm part-solid nodule in the right upper lobe, posterior segment"
         }
       ],
       "nodule_size": [
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
           "value": "18mm",
-          "quote": "18mm part-solid nodule with spiculated margins"
+          "quote": "72-year-old female with incidentally discovered 18mm right upper lobe pulmonary nodule."
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": "18mm",
-          "quote": "18mm part-solid nodule in the right upper lobe, posterior segment"
+          "quote": "The CT revealed an\n18mm part-solid nodule in the right upper lobe, posterior segment."
         },
         {
           "source": "03_CT_Chest_Report.pdf",
           "value": "18 x 15 mm",
-          "quote": "There is an 18 x 15 mm part-solid nodule in the right upper lobe, posterior segment (series 3, image 47)."
+          "quote": "There is an 18 x 15 mm part-solid nodule in the right upper lobe, posterior segment"
         }
       ],
       "nodule_max_diameter_mm": [
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
           "value": 18.0,
-          "quote": "18mm part-solid nodule with spiculated margins"
+          "quote": "72-year-old female with incidentally discovered 18mm right upper lobe pulmonary nodule."
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": 18.0,
-          "quote": "18mm part-solid nodule"
+          "quote": "The CT revealed an\n18mm part-solid nodule in the right upper lobe, posterior segment."
         },
         {
           "source": "03_CT_Chest_Report.pdf",
           "value": 18.0,
-          "quote": "18mm part-solid nodule in the right upper lobe, posterior segment, with 12mm solid component and"
+          "quote": "There is an 18 x 15 mm part-solid nodule in the right upper lobe, posterior segment"
         }
       ],
       "nodule_characteristics": [
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
-          "value": "part-solid, spiculated margins",
-          "quote": "18mm part-solid nodule with spiculated margins"
+          "value": "part-solid nodule with spiculated margins",
+          "quote": "confirmed 18mm part-solid nodule with spiculated margins in the right"
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": "part-solid, spiculated margins, 12mm solid component",
-          "quote": "18mm part-solid nodule in RUL posterior segment with spiculated margins and 12mm"
+          "quote": "18mm part-solid nodule in RUL posterior segment with spiculated margins and 12mm\nsolid component."
         },
         {
           "source": "03_CT_Chest_Report.pdf",
@@ -421,12 +423,12 @@
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
           "value": "4B",
-          "quote": "Category 4B"
+          "quote": "Lung-RADS Classification: Category 4B (>15mm solid nodule or part-solid with solid component ‡8mm)"
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": "4B",
-          "quote": "Lung-RADS 4B."
+          "quote": "Lung-RADS 4B. Brock model probability of malignancy 68%."
         },
         {
           "source": "03_CT_Chest_Report.pdf",
@@ -438,12 +440,12 @@
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
           "value": 4.2,
-          "quote": "SUVmax 4.2"
+          "quote": "moderate FDG uptake\n(SUVmax 4.2), concerning for malignancy."
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": 4.2,
-          "quote": "FDG-avid RUL nodule, SUVmax 4.2."
+          "quote": "PET-CT (10/28/2025): FDG-avid RUL nodule, SUVmax 4.2."
         }
       ],
       "malignancy_risk_percent": [
@@ -455,7 +457,7 @@
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": 68.0,
-          "quote": "Brock model probability of malignancy 68%."
+          "quote": "Lung-RADS 4B. Brock model probability of malignancy 68%."
         }
       ],
       "malignancy_risk_text": [
@@ -467,14 +469,14 @@
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": "Brock 68%",
-          "quote": "Brock model probability of malignancy 68%."
+          "quote": "Lung-RADS 4B. Brock model probability of malignancy 68%."
         }
       ],
       "fev1_percent": [
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
           "value": 62.0,
-          "quote": "FEV1 62% predicted"
+          "quote": "patient has underlying COPD with FEV1 62% predicted"
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
@@ -484,7 +486,7 @@
         {
           "source": "05_Pulmonary_Function_Tests.pdf",
           "value": 62.0,
-          "quote": "FEV1 (L) 1.52 2.45 62% 1.61 66% +6%"
+          "quote": "Moderate obstructive ventilatory defect (FEV1 62% predicted, FEV1/FVC 64%)"
         }
       ],
       "dlco_percent": [
@@ -496,7 +498,7 @@
         {
           "source": "05_Pulmonary_Function_Tests.pdf",
           "value": 58.0,
-          "quote": "DLCO (mL/min/mmHg) 14.2 24.5 58% Moderately Reduced"
+          "quote": "Moderately reduced diffusion capacity (DLCO 58% predicted) - May reflect emphysematous changes and/or"
         }
       ],
       "pt_seconds": [
@@ -529,26 +531,21 @@
       ],
       "coagulation_normal": [
         {
-          "source": "02_Clinical_Notes_H_and_P.pdf",
-          "value": true,
-          "quote": "PT/INR normal."
-        },
-        {
           "source": "04_Laboratory_Results.pdf",
           "value": true,
-          "quote": "No evidence of coagulopathy."
+          "quote": "No evidence of coagulopathy. Renal function adequate."
         }
       ],
       "tissue_sampling_recommended": [
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
           "value": true,
-          "quote": "tissue diagnosis is"
+          "quote": "Given the high probability of malignancy and nodule characteristics, tissue diagnosis is\nrequired."
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
           "value": true,
-          "quote": "tissue diagnosis is warranted prior to consideration of definitive"
+          "quote": "tissue diagnosis is warranted prior to consideration of definitive\ntherapy."
         },
         {
           "source": "03_CT_Chest_Report.pdf",
@@ -559,12 +556,12 @@
       "procedure_rationale": [
         {
           "source": "01_Prior_Auth_Request_Form.pdf",
-          "value": "Nodule in peripheral RUL (segment 2) not accessible via conventional bronchoscopy; robotic-assisted bronchoscopy minimizes pneumothorax risk compared to CT-guided transthoracic needle biopsy given underlying COPD.",
-          "quote": "is not accessible via conventional"
+          "value": "Peripheral RUL nodule not accessible via conventional bronchoscopy; robotic-assisted bronchoscopy with electromagnetic navigation and CT fluoroscopy guidance minimizes pneumothorax risk compared to CT-guided transthoracic needle biopsy given underlying COPD.",
+          "quote": "The nodule location in the peripheral RUL (segment 2) is not accessible via conventional"
         },
         {
           "source": "02_Clinical_Notes_H_and_P.pdf",
-          "value": "Preferred over CT-guided transthoracic biopsy: peripheral location accessible via airways, lower pneumothorax risk given underlying COPD, ability to sample mediastinal nodes if needed",
+          "value": "Preferred over CT-guided transthoracic biopsy given peripheral location accessible via airways, lower pneumothorax risk (important given underlying COPD), and ability to sample mediastinal nodes if needed.",
           "quote": "This approach is preferred over CT-guided transthoracic biopsy given:"
         }
       ],

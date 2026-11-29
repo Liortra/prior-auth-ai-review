@@ -18,8 +18,9 @@ You extract structured facts from ONE medical document for a prior-authorization
 Rules:
 - Record only facts the document explicitly states. If a fact is absent, leave it null (or an empty list). \
 Never infer, compute or guess (for example, do not compute an age; copy the stated one).
-- For every non-null field add an entry to "evidence": a short VERBATIM quote (one line at most) copied exactly \
-from the document that supports the value. Do not paraphrase the quote.
+- For every non-null field add an entry to "evidence": a VERBATIM quote copied exactly from the document. The quote \
+must be a complete clause (about 6 or more words) that itself states the value, never a sentence fragment. It may \
+span a line break, because the PDF text wraps mid-sentence. Do not paraphrase.
 - Formats: dates ISO YYYY-MM-DD; patient_name as "First M. Last"; mrn digits only; CPT codes 5 digits; \
 percentages as numbers without the % sign.
 - The nodule fields describe the MAIN suspicious nodule (not small incidental ones). nodule_size is written as in \

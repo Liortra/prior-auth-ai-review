@@ -277,3 +277,17 @@ then tabs (Summary, Evidence, Run details, JSON). The footer is text only (autho
 from the git config, no logos or brand assets). The UI still renders the report verbatim.
 **Consequences.** Less pixel control than custom CSS, but robust across Streamlit
 versions and testable with `AppTest` (metrics, badges, tabs, banners are asserted).
+
+---
+
+## ADR-022 – Reference outputs: rules mode is the reproducible deliverable; LLM output kept separately
+**Context.** The deliverable needs the full output for the case, but reviewers may run
+without an API key and LLM text varies between runs (ADR-018).
+**Decision.** `output/output.json` and `output/output_strict.json` are produced in
+`--mode rules` (deterministic, equal to what the golden test checks);
+`output/output_llm.json` is the live Claude run, kept as evidence of the LLM path.
+The extraction prompt now asks for evidence quotes that are complete clauses (about
+6+ words) that may span a line break; grounding already normalises whitespace and
+newlines, so such quotes still match.
+**Consequences.** The two modes give the same status and fields; only the reason text
+and evidence quotes differ. Regenerating `output_llm.json` needs a key and changes wording.

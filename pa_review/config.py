@@ -26,6 +26,7 @@ class Settings:
 
     @property
     def llm_enabled(self) -> bool:
+        """True when an API key is configured."""
         return bool(self.anthropic_api_key)
 
     @classmethod

@@ -17,6 +17,7 @@ def _stderr_progress(message: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the review; exit code 0 for APPROVE and MANUAL_REVIEW alike, 1 on errors."""
     parser = argparse.ArgumentParser(prog="pa_review", description="Prior-authorization AI review")
     parser.add_argument("folder", type=Path, help="folder with the case PDFs")
     parser.add_argument("--out", type=Path, help="write the JSON result to this file")

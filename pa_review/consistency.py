@@ -67,6 +67,8 @@ def _spread_exceeds(values: list[object], tolerance: float) -> bool:
 
 
 class PatientIdentityMismatch(_DisagreementCheck):
+    """Name, date of birth or MRN differ between documents: the documents may describe different patients."""
+
     code = "PATIENT_IDENTITY_MISMATCH"
     fields = ("patient_name", "date_of_birth", "mrn")
 
@@ -75,6 +77,8 @@ class PatientIdentityMismatch(_DisagreementCheck):
 
 
 class NoduleSizeMismatch(_DisagreementCheck):
+    """Nodule diameter differs beyond tolerance: the documents may describe different lesions."""
+
     code = "NODULE_SIZE_MISMATCH"
     fields = ("nodule_max_diameter_mm",)
 
@@ -83,6 +87,8 @@ class NoduleSizeMismatch(_DisagreementCheck):
 
 
 class NoduleLocationMismatch(_DisagreementCheck):
+    """The lung lobe of the nodule differs between documents."""
+
     code = "NODULE_LOCATION_MISMATCH"
     fields = ("nodule_location",)
 
@@ -91,6 +97,8 @@ class NoduleLocationMismatch(_DisagreementCheck):
 
 
 class LungRadsMismatch(_DisagreementCheck):
+    """Lung-RADS category differs between documents (it drives the suspicion criterion)."""
+
     code = "LUNG_RADS_MISMATCH"
     fields = ("lung_rads",)
 
@@ -99,6 +107,8 @@ class LungRadsMismatch(_DisagreementCheck):
 
 
 class PftMismatch(_DisagreementCheck):
+    """FEV1 or DLCO differ beyond tolerance between documents."""
+
     code = "PFT_MISMATCH"
     fields = ("fev1_percent", "dlco_percent")
 
@@ -107,6 +117,8 @@ class PftMismatch(_DisagreementCheck):
 
 
 class SuvMismatch(_DisagreementCheck):
+    """SUVmax values differ between documents."""
+
     code = "SUV_MISMATCH"
     fields = ("suv_max",)
 

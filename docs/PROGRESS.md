@@ -16,3 +16,9 @@ One entry per task: what was built, why, open points.
 - Header-only classification (ADR-012): body text of notes mentions every other doc type.
 - Corrupt/missing PDFs raise `IngestionError` (no file content in messages, PHI rule); `~$*` temp files skipped.
 - Open: `PA_MAX_TOKENS` / `PA_LLM_TIMEOUT_S` env names are my addition; `.env.example` not updated.
+
+## Task 2 – Rules extractor
+- `normalize.py` (dates, names, lobes, age), `extraction/base.py` (Extractor Protocol), `extraction/rules.py` (`RulesExtractor`); 36 new tests (52 total).
+- All field groups run on every doc with label-anchored regexes (ADR-013); evidence = the matched source line, verified verbatim in tests.
+- Main nodule = first size followed by "nodule" (skips "1.25mm slice thickness"); FEV1/DLCO take the pre-BD table row first.
+- Open: form yields `nodule_size "18mm"` and rationale as concatenated sentences (not a summary); malignancy risk limited to Brock/Mayo; names must be ALL CAPS "LAST, FIRST [M.]".

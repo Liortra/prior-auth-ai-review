@@ -108,3 +108,19 @@ matching on the full text would misclassify them.
 ask the LLM (non-deterministic, needs a key).
 **Consequences.** Deterministic and offline. A document whose title is not in
 the first 700 characters becomes `unknown`; extractors must tolerate that.
+
+---
+
+## ADR-013 – Rules extractor: label-anchored patterns on every document, line as evidence
+**Context.** Documents differ in layout, and some PDFs have glyph artefacts
+(e.g. "ProviderD:avid Chen" in the notes) and wrapped sentences.
+**Decision.** `RulesExtractor` runs all field groups on every document instead
+of switching on `doc_type`; each pattern is anchored to a label or phrase, so a
+field is `None` where the document does not state it. Evidence is the full
+source line containing the match (always a verbatim quote, so grounding works
+the same as for LLM output). Main nodule = first size followed by "nodule" in
+the same sentence; FEV1/DLCO prefer the pre-bronchodilator table row.
+**Alternatives.** One extractor per doc type (more code, same patterns repeated).
+**Consequences.** New layouts need new patterns; coverage beyond the sample
+case is explicitly not claimed (ADR-005). Procedure rationale is a concatenation
+of matched sentences/bullets, not a summary.

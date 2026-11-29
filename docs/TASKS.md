@@ -128,7 +128,8 @@ by mutating extractions before consolidation → MANUAL_REVIEW with the right re
 **Build**
 - `pa_review/llm_client.py`: `LLMClient` Protocol `call_tool(system, user, tool_name, schema) -> dict`
   and `complete(system, user) -> str`; `AnthropicClient` adapter (temperature 0,
-  timeout, 2 retries, raises `LLMError`).
+  timeout, 2 retries, raises `LLMError`). Raise the `max_tokens` default to 4096 in
+  `config.py` and `.env.example` (a full extraction with evidence quotes can exceed 2048).
 - `pa_review/extraction/llm.py`: `LLMExtractor(client)`; prompt in a module
   constant; schema = `DocExtraction.model_json_schema()`; validate with Pydantic;
   set `source`/`doc_type` from the Document (do not trust the LLM for these).

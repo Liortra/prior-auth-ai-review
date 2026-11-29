@@ -96,3 +96,15 @@ explainability data is under one extra `audit` key (omittable with
 `--strict-schema`).
 **Why.** Downstream consumers relying on the contract are not broken, and
 reviewers still get full traceability.
+
+---
+
+## ADR-012 – Classify documents by header keywords only
+**Context.** Clinical notes mention CT, labs and PFTs in their body, so keyword
+matching on the full text would misclassify them.
+**Decision.** `ingestion.classify()` looks only at the first 700 characters
+(the document title block) and applies ordered regex rules, first match wins.
+**Alternatives.** Classify by file name (fragile, names are user-controlled);
+ask the LLM (non-deterministic, needs a key).
+**Consequences.** Deterministic and offline. A document whose title is not in
+the first 700 characters becomes `unknown`; extractors must tolerate that.

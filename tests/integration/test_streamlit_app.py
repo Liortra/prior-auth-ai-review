@@ -30,7 +30,7 @@ def test_initial_page_shows_no_result():
     assert any(c.value.startswith("Built by Lior") and "Harel AI Engineer" in c.value for c in at.caption)
 
 
-def test_sample_case_renders_approve_and_details():
+def test_sample_case_renders_approve_and_details(case_dir):
     at = _click(_app(), "Use sample case")
     assert not at.exception
     assert [s.value for s in at.success] == ["## ✅ APPROVE"]  # green banner
@@ -64,7 +64,7 @@ def test_sample_case_renders_approve_and_details():
     assert len(at.table) == 1  # clinical summary
 
 
-def test_llm_mode_without_key_shows_error_not_crash():
+def test_llm_mode_without_key_shows_error_not_crash(case_dir):
     at = _app()
     at.sidebar.selectbox[0].select("llm")
     at = _click(at.run(), "Use sample case")
@@ -75,7 +75,7 @@ def test_llm_mode_without_key_shows_error_not_crash():
     assert not at.success
 
 
-def test_upload_path_reviews_uploaded_pdfs_and_rejects_non_pdf():
+def test_upload_path_reviews_uploaded_pdfs_and_rejects_non_pdf(case_dir):
     import importlib.util
     import sys
 
@@ -96,7 +96,7 @@ def test_upload_path_reviews_uploaded_pdfs_and_rejects_non_pdf():
         def getvalue(self) -> bytes:
             return self._data
 
-    case = Path(APP).parents[1] / "data" / "case_PA-2025-847291"
+    case = case_dir
     result = module._run_uploads([Upload(p) for p in sorted(case.glob("*.pdf"))], "rules")
     assert result["recommendation"]["status"] == "APPROVE"
     assert len(result["audit"]["documents"]) == 5
@@ -106,7 +106,7 @@ def test_upload_path_reviews_uploaded_pdfs_and_rejects_non_pdf():
         module._run_uploads([bogus], "rules")
 
 
-def test_manual_review_shows_amber_banner_and_red_badge(monkeypatch):
+def test_manual_review_shows_amber_banner_and_red_badge(monkeypatch, case_dir):
     """A material flag (MRN mismatch) must render the amber banner and a red badge."""
     import pa_review.pipeline as pipeline_module
     from pa_review.extraction.rules import RulesExtractor

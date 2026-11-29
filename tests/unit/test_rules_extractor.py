@@ -1,13 +1,8 @@
-from pathlib import Path
-
 import pytest
 
 from pa_review.extraction.base import Extractor
 from pa_review.extraction.rules import RulesExtractor
-from pa_review.ingestion import load_folder
 from pa_review.models import Document
-
-CASE_DIR = Path(__file__).resolve().parents[2] / "data" / "case_PA-2025-847291"
 
 COMMON = {
     "patient_name": "Margaret A. Johnson",
@@ -104,7 +99,10 @@ EXPECTED: dict[str, dict[str, object]] = {
     },
 }
 
-DOCS = {d.name: d for d in load_folder(CASE_DIR)}
+
+@pytest.fixture(scope="module")
+def docs_by_name(case_docs):
+    return {d.name: d for d in case_docs}
 
 
 def _collapse(s: str) -> str:
@@ -112,17 +110,17 @@ def _collapse(s: str) -> str:
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))
-def test_sample_document_values(name):
-    result = RulesExtractor().extract(DOCS[name])
+def test_sample_document_values(name, docs_by_name):
+    result = RulesExtractor().extract(docs_by_name[name])
     assert result.source == name
-    assert result.doc_type == DOCS[name].doc_type
+    assert result.doc_type == docs_by_name[name].doc_type
     for field, expected in EXPECTED[name].items():
         assert getattr(result, field) == expected, field
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))
-def test_evidence_is_verbatim_and_complete(name):
-    doc = DOCS[name]
+def test_evidence_is_verbatim_and_complete(name, docs_by_name):
+    doc = docs_by_name[name]
     result = RulesExtractor().extract(doc)
     text = _collapse(doc.text)
     assert result.evidence, "expected some evidence"
@@ -132,9 +130,9 @@ def test_evidence_is_verbatim_and_complete(name):
         assert field in result.evidence, f"{field} has a value but no evidence"
 
 
-def test_procedure_rationale_from_form_and_notes():
-    form = RulesExtractor().extract(DOCS["01_Prior_Auth_Request_Form.pdf"])
-    notes = RulesExtractor().extract(DOCS["02_Clinical_Notes_H_and_P.pdf"])
+def test_procedure_rationale_from_form_and_notes(docs_by_name):
+    form = RulesExtractor().extract(docs_by_name["01_Prior_Auth_Request_Form.pdf"])
+    notes = RulesExtractor().extract(docs_by_name["02_Clinical_Notes_H_and_P.pdf"])
     assert "not accessible via conventional bronchoscopy" in (form.procedure_rationale or "")
     assert "pneumothorax" in (form.procedure_rationale or "")
     assert "Lower pneumothorax risk" in (notes.procedure_rationale or "")

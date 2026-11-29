@@ -74,4 +74,9 @@ One entry per task: what was built, why, open points.
 - Prompt fix: evidence quotes must be complete clauses (6+ words), may span a line break; live re-run (`--mode llm`): `APPROVE`, no fallbacks, no ungrounded values, tissue-sampling quotes are now full sentences (some rationale quotes are still short fragments).
 - Outputs: `output/output.json` + `output_strict.json` (rules, reproducible) and `output_llm.json` (live) – ADR-022. README written for the reviewers (10 sections, ADR table, mermaid diagram, JSON, quality, limitations, repo map).
 - Self-review against CLAUDE.md: added missing docstrings on public criteria/check classes and models, typed `Pipeline._explain`; no magic clinical numbers, no `type: ignore`, no prints outside the CLI. 210 tests, ruff clean.
-- Open: task 9 (publication prep) still pending; README links nothing from `docs/INTERVIEW_PREP.md` on purpose; some LLM quotes remain short.
+- Open: task 9 (publication prep) still pending; some LLM quotes remain short.
+
+## Task 9 – Publication prep
+- Case PDFs and `docs/ASSIGNMENT.md` removed from the repo and history, PDFs git-ignored with a tracked `data/<case>/README.md`; README got "For reviewers – start here" and a problem statement; `CLAUDE.md` and `.claude/commands/task.md` no longer refer to the private notes, which moved to `../interview_notes/` (ADR-023).
+- PDF-based tests use `case_dir`/`case_docs` fixtures and skip when the PDFs are absent: 160 pass + 50 skipped without them, 210 pass with them. History rewritten with `git filter-repo` after a full backup in `../interview_notes/backup/`; secret and path scans and a fresh-clone run done (see the task summary).
+- Open: no remote created and nothing pushed (commands are printed for the human); `docs/TASKS.md` and `docs/CASE_ANALYSIS.md` still describe the case in detail – decide whether that is acceptable for a public repo; the old API key should be rotated.

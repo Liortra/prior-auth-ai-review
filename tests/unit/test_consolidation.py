@@ -1,11 +1,6 @@
-from pathlib import Path
-
 from pa_review.consolidation import consolidate
 from pa_review.extraction.rules import RulesExtractor
-from pa_review.ingestion import load_folder
 from pa_review.models import DocExtraction
-
-CASE_DIR = Path(__file__).resolve().parents[2] / "data" / "case_PA-2025-847291"
 
 
 def ex(source: str, doc_type: str, **fields) -> DocExtraction:
@@ -83,9 +78,9 @@ def test_doc_types_present_unique_in_order():
     assert facts.doc_types_present == ["pft", "ct_report"]
 
 
-def test_sample_case_consolidated_values():
+def test_sample_case_consolidated_values(case_docs):
     extractor = RulesExtractor()
-    facts = consolidate([extractor.extract(d) for d in load_folder(CASE_DIR)])
+    facts = consolidate([extractor.extract(d) for d in case_docs])
     expected = {
         "case_id": "PA-2025-847291",
         "patient_name": "Margaret A. Johnson",

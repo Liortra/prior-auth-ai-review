@@ -9,6 +9,41 @@ output can set or change `recommendation.status`. Missing or uncertain data goes
 `MANUAL_REVIEW`; the system never auto-approves on a guess, and there is no DENY path
 (out of scope per the assignment).
 
+## For reviewers - start here
+
+1. **Without running anything:** [`output/output.json`](output/output.json) (rules mode),
+   [`output/output_llm.json`](output/output_llm.json) (Claude), [`docs/DECISIONS.md`](docs/DECISIONS.md),
+   [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+2. **Install:**
+   ```bash
+   git clone <repo> && cd pa_review
+   python -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+3. **Add the case documents:** copy the 5 PDFs you sent with the assignment into `data/case_PA-2025-847291/`
+   (documents are classified by content, so the app does not depend on file names; the tests expect the original
+   names `01_...` to `05_...`). They are not in this repository because they are your material.
+4. **Run (rules mode, no API key needed):** `python -m pa_review data/case_PA-2025-847291`.
+   Optional LLM mode: put `ANTHROPIC_API_KEY` in `.env` (see `.env.example`) and add `--mode llm`.
+5. **UI:** `streamlit run app/streamlit_app.py`, upload the 5 PDFs, click "Review uploaded files".
+6. **Tests:** `pytest -q`. Tests that need the PDFs are skipped with a clear message if the PDFs are missing
+   (160 run, 50 skipped); with the PDFs all 210 run. No test uses the network or an API key.
+7. **Expected result:** `APPROVE` with the JSON shown in section 5.
+
+## Problem statement
+
+Given the documents of one prior-authorization request - the request form, clinical notes (H&P), CT chest report,
+laboratory results and pulmonary function tests - decide whether a robotic-assisted transbronchial lung biopsy can be
+approved. Extract the request details (patient, physician, procedure, CPT/ICD codes, date, facility) and the medical
+facts (nodule location, size and characteristics, Lung-RADS, PET result, malignancy risk, FEV1/DLCO, coagulation, reason
+for the approach), summarise them, check the request with simple logic, and return a recommendation with a reason.
+
+`APPROVE` when there is a suspicious nodule needing work-up, a medical recommendation for tissue sampling, a procedure
+that matches the findings and the patient's condition, and no clear contraindication in the pre-procedure tests.
+`MANUAL_REVIEW` when information is insufficient, documents contradict each other materially, or the findings cannot be
+clearly linked to the procedure. A complex rejection scenario is out of scope. For the supplied case the expected result
+is `APPROVE` (JSON in section 5).
+
 ## 1. Quick start
 
 Python 3.10+.
@@ -25,7 +60,7 @@ python -m pa_review data/case_PA-2025-847291 --mode llm --verbose --out output/o
 # --mode auto (default) uses the LLM only when a key is configured; --strict-schema omits `audit`
 
 streamlit run app/streamlit_app.py     # demo UI (sample case button or PDF upload)
-pytest -q                              # 210 tests, no network, no API key needed
+pytest -q                              # 210 tests with the PDFs (PDF-based ones skip without them); no network
 ruff check . && ruff format --check .  # lint
 ```
 
@@ -159,7 +194,7 @@ documents, the result of every criterion (status, detail, evidence), all flags w
 
 ## 6. Quality
 
-- **Tests: 210** (190 unit, 20 integration), no network and no API key. Unit tests build `CaseFacts` / `DocExtraction` by hand;
+- **Tests: 210** (190 unit, 20 integration; 50 need the case PDFs and skip without them), no network and no API key. Unit tests build `CaseFacts` / `DocExtraction` by hand;
   each criterion and consistency check has passing and failing/unknown cases.
 - **Golden test:** the sample case yields exactly the expected values of [`docs/CASE_ANALYSIS.md`](docs/CASE_ANALYSIS.md)
   and the required JSON (all keys except the free-text reason), `APPROVE`, and exactly the five expected non-blocking flags.
@@ -204,9 +239,8 @@ own output.
 | `.streamlit/config.toml` | UI theme |
 | `scripts/compare_modes.py` | Manual tool: rules vs LLM extraction, per-field disagreements |
 | `tests/unit/`, `tests/integration/` | Unit tests per module; golden, negative-scenario and UI tests; `fakes.py` has the fake LLM client |
-| `data/case_PA-2025-847291/` | The five sample PDFs |
+| `data/case_PA-2025-847291/` | Place for the five case PDFs (not included; see its README) |
 | `output/` | Results for the sample case (see section 5) |
-| `docs/ASSIGNMENT.md` | Assignment summary and expected output |
 | `docs/ARCHITECTURE.md` | Pipeline, patterns, rules |
 | `docs/DECISIONS.md` | ADRs |
 | `docs/CASE_ANALYSIS.md` | Manual analysis of the sample case (ground truth for tests) |

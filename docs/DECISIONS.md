@@ -38,7 +38,7 @@ flagged.
 **Consequences.** Cheap, deterministic hallucination guard. A dropped critical
 value results in `UNKNOWN` → `MANUAL_REVIEW` (ADR-006), never a silent approval.
 
-## ADR-004 – Structured output via forced tool use + Pydantic
+## ADR-004 – Structured output via forced tool use + Pydantic (superseded in part by ADR-018: tool offered with `tool_choice: auto`)
 **Decision.** The `DocExtraction` Pydantic model generates the JSON schema for a
 forced tool call; the response is validated by the same model.
 **Why.** One source of truth for the schema; field descriptions double as
@@ -291,3 +291,20 @@ The extraction prompt now asks for evidence quotes that are complete clauses (ab
 newlines, so such quotes still match.
 **Consequences.** The two modes give the same status and fields; only the reason text
 and evidence quotes differ. Regenerating `output_llm.json` needs a key and changes wording.
+
+---
+
+## ADR-023 – Publication: the case documents and private notes stay out of the repository
+**Context.** The repository will be public. The five case PDFs and the assignment text are
+the assignment author's material; the interview notes are personal.
+**Decision.** The PDFs are git-ignored (`data/**/*.pdf`, with a tracked `data/<case>/README.md`
+saying where to put them); the assignment summary is replaced by a problem statement in the
+README; the notes live outside the repo (`../interview_notes/`). Tests that need the PDFs use
+the `case_dir` / `case_docs` fixtures in `tests/conftest.py` and skip with a clear message
+when the five files are missing; every other test still runs. The files were also removed from
+the whole git history (`git filter-repo`), after a full backup outside the repository.
+**Alternatives.** Keep the PDFs in the repo (not ours to publish); synthetic substitute
+documents (would not be the real case).
+**Consequences.** A reviewer must copy the PDFs in to run the sample (README "For reviewers");
+the PDF-based tests expect the original file names, while the CLI and UI do not depend on names.
+Commit hashes changed with the history rewrite.

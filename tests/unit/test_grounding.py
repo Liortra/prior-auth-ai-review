@@ -1,8 +1,5 @@
-from pathlib import Path
-
 from pa_review.extraction.grounding import ground
 from pa_review.extraction.rules import RulesExtractor
-from pa_review.ingestion import load_folder
 from pa_review.models import DocExtraction, Document, Severity
 
 DOC = Document(
@@ -11,7 +8,6 @@ DOC = Document(
     text="Patient: JOHNSON, MARGARET A. DOB: 03/15/1952 MRN: 847291\nINR 1.0 0.9-1.1\nPlatelet Count 245 x10^3/uL\n"
     "Lung-RADS Category: 4B\nTissue diagnosis is\nrequired.",
 )
-CASE_DIR = Path(__file__).resolve().parents[2] / "data" / "case_PA-2025-847291"
 
 
 def ex(**fields) -> DocExtraction:
@@ -107,8 +103,8 @@ def test_empty_extraction_has_no_flags():
     assert out.evidence == {}
 
 
-def test_rules_output_on_sample_case_is_fully_grounded_and_strong():
-    for doc in load_folder(CASE_DIR):
+def test_rules_output_on_sample_case_is_fully_grounded_and_strong(case_docs):
+    for doc in case_docs:
         extraction = RulesExtractor().extract(doc)
         out, flags = ground(extraction, doc)
         assert flags == [], (doc.name, [f.message for f in flags])

@@ -1,12 +1,8 @@
-from pathlib import Path
-
 import pytest
 
 from pa_review.config import THRESHOLDS, Settings
 from pa_review.errors import IngestionError
 from pa_review.ingestion import classify, load_files, load_folder
-
-CASE_DIR = Path(__file__).resolve().parents[2] / "data" / "case_PA-2025-847291"
 
 EXPECTED = {
     "01_Prior_Auth_Request_Form.pdf": "prior_auth_form",
@@ -17,8 +13,8 @@ EXPECTED = {
 }
 
 
-def test_sample_case_classification():
-    docs = load_folder(CASE_DIR)
+def test_sample_case_classification(case_dir):
+    docs = load_folder(case_dir)
     assert {d.name: d.doc_type for d in docs} == EXPECTED
     assert all(d.text.strip() for d in docs)
 

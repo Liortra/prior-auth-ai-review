@@ -1,15 +1,11 @@
 import json
-from pathlib import Path
 
 import pytest
 
 from pa_review.__main__ import main
 from pa_review.extraction.rules import RulesExtractor
-from pa_review.ingestion import load_folder
 from pa_review.models import DocExtraction, Status
 from pa_review.pipeline import build_pipeline, run_folder
-
-CASE_DIR = Path(__file__).resolve().parents[2] / "data" / "case_PA-2025-847291"
 
 EXPECTED = {
     "case_id": "PA-2025-847291",
@@ -32,14 +28,14 @@ EXPECTED = {
 
 
 @pytest.fixture(scope="module")
-def result():
-    return run_folder(CASE_DIR, mode="rules")
+def result(case_dir):
+    return run_folder(case_dir, mode="rules")
 
 
 @pytest.fixture(scope="module")
-def extractions() -> list[DocExtraction]:
+def extractions(case_docs) -> list[DocExtraction]:
     extractor = RulesExtractor()
-    return [extractor.extract(d) for d in load_folder(CASE_DIR)]
+    return [extractor.extract(d) for d in case_docs]
 
 
 def test_matches_required_output_except_reason(result):
@@ -82,8 +78,8 @@ def test_audit_contents(result):
     json.dumps(result)  # fully serialisable
 
 
-def test_strict_schema_omits_audit():
-    assert "audit" not in run_folder(CASE_DIR, mode="rules", include_audit=False)
+def test_strict_schema_omits_audit(case_dir):
+    assert "audit" not in run_folder(case_dir, mode="rules", include_audit=False)
 
 
 # --- negative scenarios: mutate extractions before consolidation -------------------------------
@@ -129,21 +125,21 @@ def test_missing_lung_rads(extractions):
 # --- CLI -----------------------------------------------------------------------------------------
 
 
-def test_cli_writes_output_file(tmp_path, capsys):
+def test_cli_writes_output_file(tmp_path, capsys, case_dir):
     out = tmp_path / "sub" / "output.json"
-    assert main([str(CASE_DIR), "--out", str(out), "--mode", "rules"]) == 0
+    assert main([str(case_dir), "--out", str(out), "--mode", "rules"]) == 0
     written = json.loads(out.read_text())
     assert written["recommendation"]["status"] == "APPROVE"
     assert json.loads(capsys.readouterr().out) == written
 
 
-def test_cli_strict_schema(tmp_path):
+def test_cli_strict_schema(tmp_path, case_dir):
     out = tmp_path / "o.json"
-    assert main([str(CASE_DIR), "--out", str(out), "--strict-schema"]) == 0
+    assert main([str(case_dir), "--out", str(out), "--strict-schema"]) == 0
     assert "audit" not in json.loads(out.read_text())
 
 
 def test_cli_errors_return_nonzero(tmp_path, capsys):
     assert main([str(tmp_path)]) == 1
     assert "error:" in capsys.readouterr().err
-    assert main([str(CASE_DIR), "--mode", "llm"]) == 1
+    assert main([str(tmp_path), "--mode", "llm"]) == 1

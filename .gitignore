@@ -6,3 +6,6 @@ __pycache__/
 .ruff_cache/
 .DS_Store
 ~$*
+
+# Case documents are the assignment author's material: keep them local, never commit
+data/**/*.pdf

@@ -8,7 +8,7 @@ A take-home assignment (Harel, AI Engineer). The system receives the medical
 documents of one prior-authorization request (robotic-assisted transbronchial
 lung biopsy), extracts the relevant facts, checks them, and returns
 `APPROVE` or `MANUAL_REVIEW` with a reason, in the exact JSON schema of the
-assignment. Assignment summary and expected output: `docs/ASSIGNMENT.md`.
+assignment. Problem statement and expected output: `README.md`.
 Ground truth for the sample case: `docs/CASE_ANALYSIS.md`.
 
 ## Core principle (do not violate)

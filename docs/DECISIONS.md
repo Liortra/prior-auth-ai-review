@@ -1,0 +1,98 @@
+# Architecture Decision Records
+
+Short records of *why* the system is built this way. Format: context →
+decision → alternatives → consequences.
+
+---
+
+## ADR-001 – The LLM extracts and explains; deterministic rules decide
+**Context.** A prior-authorization decision affects patient care and money. An
+insurer must be able to explain, audit and reproduce every decision.
+**Decision.** The LLM only turns unstructured text into structured fields and
+writes the human-readable reason. The `APPROVE`/`MANUAL_REVIEW` status comes
+from plain Python rules over those fields.
+**Alternatives.** (a) One prompt "read these documents and decide" – fastest to
+build, but non-deterministic, hard to test, can hallucinate an approval, and
+offers no audit trail. (b) Pure rules/regex – deterministic but brittle on new
+document layouts.
+**Consequences.** Decisions are reproducible and unit-testable; each criterion
+can be shown to a reviewer or regulator. The LLM's weakness (hallucination)
+is confined to extraction, where it is checked (ADR-003).
+
+## ADR-002 – Extract per document, then consolidate
+**Context.** The same fact (nodule size, FEV1) appears in several documents.
+The assignment asks to detect material inconsistencies between documents.
+**Decision.** Extract each document into its own `DocExtraction`, keep every
+observation with its source, then consolidate by source priority (the CT
+report is authoritative for imaging, the PFT report for lung function, etc.).
+**Alternatives.** One extraction over all documents concatenated – cheaper,
+but loses provenance and hides contradictions.
+**Consequences.** Cross-document checks become trivial comparisons; every output
+value can be traced to a document and quote. Cost: one LLM call per document.
+
+## ADR-003 – Evidence quotes + grounding verification
+**Context.** LLMs can produce plausible values that are not in the source.
+**Decision.** Every extracted field must carry a verbatim quote. Code verifies
+the quote exists in the document text; ungrounded values are dropped and
+flagged.
+**Consequences.** Cheap, deterministic hallucination guard. A dropped critical
+value results in `UNKNOWN` → `MANUAL_REVIEW` (ADR-006), never a silent approval.
+
+## ADR-004 – Structured output via forced tool use + Pydantic
+**Decision.** The `DocExtraction` Pydantic model generates the JSON schema for a
+forced tool call; the response is validated by the same model.
+**Why.** One source of truth for the schema; field descriptions double as
+prompt instructions; invalid output fails loudly instead of corrupting data.
+
+## ADR-005 – Rules extractor as offline fallback and baseline
+**Context.** No API key during development; reviewers may run without a key;
+LLM APIs can fail.
+**Decision.** A regex `RulesExtractor` implements the same `Extractor` protocol.
+It is selected automatically when no key exists or the LLM call fails.
+**Trade-off.** Regexes are tuned to this document layout and would not
+generalise; in production they would serve as a cross-check, not the primary path.
+
+## ADR-006 – Fail-safe: unknown means manual review
+**Decision.** A criterion with missing data returns `UNKNOWN`, which blocks
+auto-approval exactly like `FAIL`. There is no automatic denial.
+**Why.** The cost of a wrong approval (or of a wrong denial) is much higher than
+the cost of a human looking at the case. Automation should remove easy work,
+not take risky decisions.
+
+## ADR-007 – Two severity levels for inconsistencies
+**Context.** The sample case contains real discrepancies (CPT 31632 billed for
+an "additional lobe" with a single-lobe target; age 72 vs 73; PET report
+referenced but not attached), yet the expected answer is `APPROVE`.
+**Decision.** `MATERIAL` flags (identity, nodule size/location, Lung-RADS, PFT,
+SUV mismatch) block approval. `MINOR` flags (coding, age, missing secondary
+report) and `INFO` flags are surfaced to the reviewer without changing status.
+**Why.** Medical necessity and billing accuracy are different questions. The
+assignment asks whether the procedure is justified; coding issues are routed to
+the reviewer as notes. This matches how utilisation-management teams split
+clinical review from coding review.
+
+## ADR-008 – Clinical thresholds in one config module
+**Decision.** Lung-RADS suspicious categories, malignancy-risk threshold (65%,
+ACCP "high pre-test probability"), INR ≤ 1.5, platelets ≥ 50k, PTT ≤ 40 s,
+FEV1 ≥ 40% live in `config.py`.
+**Why.** Thresholds are policy, not code. They must be reviewed by a clinician
+and changed without touching logic. Values are reasonable defaults for the
+exercise, **not clinical guidance**.
+
+## ADR-009 – PHI handling
+**Decision.** No document text or patient identifiers in logs. The LLM client is
+an adapter so production can point to a compliant deployment (e.g. Claude on
+AWS Bedrock in-region, with a BAA / Israeli privacy-law compliance) without
+code changes.
+
+## ADR-010 – Streamlit for the demo UI
+**Decision.** A single-file Streamlit app that only calls `pipeline.run()`.
+**Why.** Fastest way to a clean demo in a 2-hour budget; no business logic in
+the UI, so it can be replaced by a FastAPI service later.
+
+## ADR-011 – Output = exact required schema + `audit`
+**Decision.** The required keys are emitted exactly as specified; all
+explainability data is under one extra `audit` key (omittable with
+`--strict-schema`).
+**Why.** Downstream consumers relying on the contract are not broken, and
+reviewers still get full traceability.

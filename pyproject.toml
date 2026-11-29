@@ -1,0 +1,16 @@
+[project]
+name = "pa-review"
+version = "0.1.0"
+description = "AI-assisted prior authorization review"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

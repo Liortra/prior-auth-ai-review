@@ -80,3 +80,9 @@ One entry per task: what was built, why, open points.
 - Case PDFs and `docs/ASSIGNMENT.md` removed from the repo and history, PDFs git-ignored with a tracked `data/<case>/README.md`; README got "For reviewers – start here" and a problem statement; `CLAUDE.md` and `.claude/commands/task.md` no longer refer to the private notes, which moved to `../interview_notes/` (ADR-023).
 - PDF-based tests use `case_dir`/`case_docs` fixtures and skip when the PDFs are absent: 160 pass + 50 skipped without them, 210 pass with them. History rewritten with `git filter-repo` after a full backup in `../interview_notes/backup/`; secret and path scans and a fresh-clone run done (see the task summary).
 - Open: no remote created and nothing pushed (commands are printed for the human); `docs/TASKS.md` and `docs/CASE_ANALYSIS.md` still describe the case in detail – decide whether that is acceptable for a public repo; the old API key should be rotated.
+
+## Task 10 – CI, repo polish, final verification
+- `.github/workflows/ci.yml` (push + pull_request; Python 3.11 and 3.13 (streamlit>=1.67 needs 3.11+); install, `ruff check`, `ruff format --check`, `pytest -q` – PDF tests skip, no key, no network); CI badge and the repository URL in the README reviewer steps.
+- Outside the repo: removed the pre-rewrite `../pa_review.bundle`; final numbers go to `../interview_notes/`.
+- Open: push, CI result, repo metadata, public-clone simulation and the live LLM check are pending (see the task summary).
+- Python floor raised to 3.11 (streamlit>=1.67 needs it): `requires-python`, ruff `target-version`, CI matrix 3.11/3.13, README and CLAUDE.md; ruff's UP042 then required `Severity`, `CheckStatus`, `Status` to be `StrEnum` (values and JSON output unchanged).

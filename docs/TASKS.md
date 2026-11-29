@@ -23,6 +23,7 @@ Time budget ≈ 2 h total.
 | 7c | UI polish (presentation only) | 10 min |
 | 8 | README, output.json, final review | 15 min |
 | 9 | Publication prep (private notes out, history clean, GitHub) | 10 min |
+| 10 | Post-publication: CI, repo polish, final verification | 10 min |
 
 ---
 
@@ -299,3 +300,33 @@ PUBLIC, so it must not contain Harel's material.
    `pytest -q` and the CLI in rules mode.
 6. Do NOT create the remote or push – print the exact commands for the human:
    `gh repo create <name> --public --source . --push` (or the git remote + push variant).
+
+---
+
+## Task 10 – Post-publication: CI, repo polish, final verification
+The repo is public at https://github.com/Liortra/prior-auth-ai-review (remote `origin`, branch `main`).
+1. **Cleanup outside the repo:** delete `../pa_review.bundle` (a pre-rewrite copy of the
+   history created during publishing). Do not touch `../interview_notes/`.
+2. **CI:** add `.github/workflows/ci.yml` – on push and pull_request; matrix Python 3.10
+   and 3.12; `pip install -r requirements.txt`; `ruff check .`; `ruff format --check .`;
+   `pytest -q` (PDF-based tests skip because the PDFs are not in the repo; no API key,
+   no network). Add a CI status badge at the top of README.
+3. **README:** add the repository URL in the reviewer section clone command.
+4. Commit (`ci: GitHub Actions for lint and tests (task 10)`) and `git push`.
+   Verify the workflow run is green: `gh run list --limit 1` / `gh run watch`.
+   If it fails, fix and push again until green.
+5. **Repo metadata:** `gh repo edit --description "AI-assisted prior authorization review:
+   LLM extracts and explains, deterministic rules decide" --add-topic python,llm,claude,
+   healthcare,prior-authorization,pydantic,streamlit`.
+6. **Final reviewer simulation:** clone the public URL into a temp dir and follow the
+   README reviewer steps a–g exactly (copy the PDFs from the local `data/` folder into the
+   clone). Report any step that does not work as written and fix the README if needed.
+7. **New API key check** (only if `.env` has a key; never read or print it): run
+   `python -m pa_review data/case_PA-2025-847291 --mode llm --verbose` once and confirm
+   APPROVE with no fallbacks. Do not commit the output unless it is meant to replace
+   `output/output_llm.json`.
+8. Append a "Final numbers" section to `../interview_notes/INTERVIEW_PREP.md` (outside the
+   repo): repo URL, CI, test count (total / skipped without PDFs), LLM run latency,
+   LLM vs rules agreement (62/69, 0 decision-critical differences), number of ADRs.
+9. Finish with a checklist for the human: key rotated? email sent? CI green? link opens
+   in a private browser window?

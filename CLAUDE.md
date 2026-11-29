@@ -55,7 +55,7 @@ tests/integration/   # full pipeline on the sample case (golden output)
 ```
 
 ## Coding rules
-- Python 3.10+, full type hints, Pydantic v2. No global mutable state.
+- Python 3.11+, full type hints, Pydantic v2. No global mutable state.
 - Each module has one responsibility. Stages talk only through `models.py` types.
 - Depend on Protocols, not concrete classes (Extractor, Explainer, LLMClient).
   Concrete choices are made only in `pipeline.build_pipeline()`.

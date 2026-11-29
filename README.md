@@ -1,5 +1,7 @@
 # Prior Authorization AI Review
 
+[![CI](https://github.com/Liortra/prior-auth-ai-review/actions/workflows/ci.yml/badge.svg)](https://github.com/Liortra/prior-auth-ai-review/actions/workflows/ci.yml)
+
 Reads the medical documents of one prior-authorization request (robotic-assisted
 transbronchial lung biopsy), extracts the relevant facts, checks them, and returns
 `APPROVE` or `MANUAL_REVIEW` with a reason, in the JSON schema of the assignment.
@@ -16,7 +18,7 @@ output can set or change `recommendation.status`. Missing or uncertain data goes
    [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 2. **Install:**
    ```bash
-   git clone <repo> && cd pa_review
+   git clone https://github.com/Liortra/prior-auth-ai-review.git && cd prior-auth-ai-review
    python -m venv .venv && source .venv/bin/activate
    pip install -r requirements.txt
    ```
@@ -46,7 +48,7 @@ is `APPROVE` (JSON in section 5).
 
 ## 1. Quick start
 
-Python 3.10+.
+Python 3.11+.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate

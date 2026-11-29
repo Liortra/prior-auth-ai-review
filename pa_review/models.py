@@ -12,7 +12,7 @@ Changing a field here is an architectural change: update docs/ARCHITECTURE.md.
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -147,7 +147,7 @@ class CaseFacts(BaseModel):
 # ---------------------------------------------------------------------------
 
 
-class Severity(str, Enum):
+class Severity(StrEnum):
     """How much an inconsistency matters for the decision."""
 
     MATERIAL = "material"  # blocks auto-approval -> MANUAL_REVIEW
@@ -164,7 +164,7 @@ class Flag(BaseModel):
     sources: list[str] = Field(default_factory=list)
 
 
-class CheckStatus(str, Enum):
+class CheckStatus(StrEnum):
     """Outcome of one criterion; UNKNOWN (missing data) blocks approval like FAIL."""
 
     PASS = "PASS"
@@ -182,7 +182,7 @@ class CheckResult(BaseModel):
     evidence: list[str] = Field(default_factory=list)
 
 
-class Status(str, Enum):
+class Status(StrEnum):
     """Final recommendation. There is deliberately no DENY."""
 
     APPROVE = "APPROVE"

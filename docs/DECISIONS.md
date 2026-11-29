@@ -161,3 +161,19 @@ The engine returns `MANUAL_REVIEW` when no criteria are configured.
 generic "normal" statement win over INR 2.0 (unsafe).
 **Consequences.** A case with high modelled risk but no radiology category is
 reviewed by a human – deliberately conservative.
+
+---
+
+## ADR-016 – Pipeline seams: `review(extractions)`, explainer receives results and flags
+**Context.** Negative scenarios must mutate facts without re-reading PDFs, and
+an LLM explainer (task 6) needs the same inputs as the template one.
+**Decision.** `Pipeline.run(documents)` = extract + `Pipeline.review(extractions)`.
+`Explainer.explain(facts, decision, results, flags) -> str`. `build_pipeline`
+is the only place choosing concrete classes; `mode="llm"` raises until task 6.
+The CLI exits 0 for both statuses (MANUAL_REVIEW is a valid outcome) and 1 on
+`PAReviewError`; it never prints document text. `audit` holds run info
+(extractor, explainer, fallbacks, documents), criteria, flags, blocking reasons
+and per-field evidence. `coagulation_status` in the summary comes from
+`criteria.coagulation_status`, the same sub-check the criterion uses.
+**Consequences.** Fallback to rules/template on LLM failure plugs into
+`build_pipeline`/`Pipeline` in task 6 without changing callers.

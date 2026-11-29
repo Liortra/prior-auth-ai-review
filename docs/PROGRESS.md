@@ -35,3 +35,9 @@ One entry per task: what was built, why, open points.
 - Lung-RADS must be documented for `SUSPICIOUS_NODULE` (needed for the "missing Lung-RADS" negative scenario) – deviates from the pure-OR wording in ARCHITECTURE §6.
 - Engine has no clinical knowledge; empty criteria list → MANUAL_REVIEW.
 - Open: ARCHITECTURE §6 wording should be aligned with ADR-015; `docs/CASE_ANALYSIS.md` has uncommitted edits from the review (not mine).
+
+## Task 5 – Explanation, report, pipeline, CLI, golden test
+- `explanation.py` (`Explainer`, `TemplateExplainer`), `report.py` (`build_report`, `to_required_json`), `pipeline.py` (`Pipeline`, `build_pipeline`, `run_folder`), `__main__.py`; 17 new tests (156 total).
+- Rules-mode output equals the assignment JSON for every key except `reason`; negative scenarios (MRN, INR 2.0, no tissue sampling, no Lung-RADS) → MANUAL_REVIEW (ADR-016).
+- `Pipeline.review(extractions)` is the seam for mutating facts; `audit` records mode, explainer, fallbacks, criteria, flags, evidence.
+- Open: `--mode llm` raises until task 6; LLM-failure fallback (recorded in `audit.fallbacks`, currently always empty) and `audit.model` come in task 6; `output/output.json` is produced in task 8.

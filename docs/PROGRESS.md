@@ -64,3 +64,8 @@ One entry per task: what was built, why, open points.
 - `Pipeline.run/review(..., on_progress)` emits stage messages (Reading documents, Extracting i/n: file (mode), Fallback to …, Checking consistency, Evaluating criteria, Writing explanation, Done); CLI `--verbose` prints them to stderr; UI runs inside `st.status`, buttons/uploader disabled while running, collapsed summary "STATUS - completed in x s" afterwards. 6 new unit tests + 2 extended UI tests (208 total).
 - Callback is optional and failure-proof (ADR-020): core has no UI import and a broken hook cannot change a result.
 - Open: no per-document progress bar (only messages); the "Reading documents" message is emitted by `run`, while PDF parsing itself happens just before it in `load_folder`.
+
+## Task 7c – UI polish
+- `.streamlit/config.toml` theme; `app/streamlit_app.py` split into small render functions: header + "How it works" (5 steps), large green/amber banner, `st.metric` row, 4 criteria cards, coloured severity badges, tabs (Summary | Evidence | Run details | JSON), sidebar About box, text-only footer. 2 new + 3 updated UI tests (210 total).
+- Presentation only: no change to pipeline, results or JSON; no custom HTML/CSS, no logos (ADR-021).
+- Open: footer name "Lior Trachtman" taken from the git author (task text had a placeholder) – check it; not reviewed visually in a browser (headless start returns 200).

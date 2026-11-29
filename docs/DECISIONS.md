@@ -263,3 +263,17 @@ box is replayed collapsed from the stored log.
 (couples UI to logging config), a progress object in the report (mixes concerns).
 **Consequences.** Swallowed callback errors are invisible; acceptable because progress
 is cosmetic and must not affect the decision.
+
+---
+
+## ADR-021 – UI polish is presentation-only; colours via Streamlit built-ins
+**Context.** The demo should look like a calm clinical tool without any new logic.
+**Decision.** Only `app/` and `.streamlit/config.toml` change. Theme (primary `#0F6E8C`,
+light background) lives in the config file; status colours use Streamlit's own
+elements (`st.success` green / `st.warning` amber banner, `:color-badge[...]` markdown
+for PASS/FAIL/UNKNOWN and material/minor/info) instead of custom CSS/HTML, so there is
+no `unsafe_allow_html`. Layout: banner + reason, metrics row, criteria cards, flags,
+then tabs (Summary, Evidence, Run details, JSON). The footer is text only (author name
+from the git config, no logos or brand assets). The UI still renders the report verbatim.
+**Consequences.** Less pixel control than custom CSS, but robust across Streamlit
+versions and testable with `AppTest` (metrics, badges, tabs, banners are asserted).
